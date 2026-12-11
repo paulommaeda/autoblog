@@ -45,6 +45,7 @@ final class Plugin {
 		( new Scheduler() )->register();
 		( new Frontend() )->register();
 		( new Updater() )->register();
+		( new Social\Social() )->register();
 
 		if ( is_admin() ) {
 			( new Admin\Admin() )->register();

@@ -93,4 +93,102 @@
 			$btn.prop( 'disabled', false );
 		} );
 	} );
+
+	// Feed form: social options only when enabled.
+	function toggleSocial() {
+		$( '.autoblog-social-option' ).toggle( $( '#ab-social' ).is( ':checked' ) );
+	}
+	$( document ).on( 'change', '#ab-social', toggleSocial );
+	$( toggleSocial );
+
+	// Settings: find the Pages and Instagram accounts of a Meta token.
+	function usePage( page ) {
+		if ( page.token ) {
+			$( '#ab-meta-token' ).val( page.token );
+		}
+		$( '#ab-fb-page-id' ).val( page.id );
+		$( '#ab-fb-page-name' ).val( page.name );
+		$( '#ab-ig-user-id' ).val( page.ig_id );
+		$( '#ab-ig-username' ).val( page.ig_username );
+	}
+	function pageLabel( page ) {
+		return page.name + ' — ' + ( page.ig_username ? 'Instagram @' + page.ig_username : AutoBlogAdmin.i18n.noIg );
+	}
+	$( document ).on( 'click', '.autoblog-meta-connect', function () {
+		var $btn = $( this );
+		var $out = $( '.autoblog-meta-result' );
+		$btn.prop( 'disabled', true );
+		$out.html( $( '<p class="description">' ).text( AutoBlogAdmin.i18n.loading ) );
+		$.post( AutoBlogAdmin.ajaxUrl, {
+			action: 'autoblog_meta_connect',
+			token: $.trim( $( '#ab-meta-token' ).val() || '' ),
+			_ajax_nonce: AutoBlogAdmin.meta
+		} ).done( function ( res ) {
+			$out.empty();
+			if ( ! res || ! res.success ) {
+				$out.append( $( '<p class="autoblog-detect-error">' ).text( res && res.data ? res.data : 'Error' ) );
+				return;
+			}
+			var pages = res.data;
+			if ( pages.length === 1 ) {
+				usePage( pages[ 0 ] );
+				$out.append( $( '<p class="autoblog-detect-ok">' ).text( pageLabel( pages[ 0 ] ) + '. ' + AutoBlogAdmin.i18n.connected ) );
+				return;
+			}
+			var $select = $( '<select>' );
+			$.each( pages, function ( i, page ) {
+				$select.append( $( '<option>' ).val( i ).text( pageLabel( page ) ) );
+			} );
+			$select.on( 'change', function () {
+				usePage( pages[ $( this ).val() ] );
+			} );
+			usePage( pages[ 0 ] );
+			$out.append( $( '<p>' ).text( AutoBlogAdmin.i18n.pickPage ).append( ' ' ).append( $select ) )
+				.append( $( '<p class="autoblog-detect-ok">' ).text( AutoBlogAdmin.i18n.connected ) );
+		} ).fail( function ( xhr ) {
+			$out.html( $( '<p class="autoblog-detect-error">' ).text( 'HTTP ' + xhr.status ) );
+		} ).always( function () {
+			$btn.prop( 'disabled', false );
+		} );
+	} );
+
+	// Post editor box: copy a caption.
+	$( document ).on( 'click', '.autoblog-social-copy', function () {
+		var $btn = $( this );
+		var text = $btn.closest( '.autoblog-social-col' ).find( 'textarea' ).val();
+		var done = function () {
+			var label = $btn.text();
+			$btn.text( AutoBlogAdmin.i18n.copied );
+			setTimeout( function () { $btn.text( label ); }, 1500 );
+		};
+		if ( navigator.clipboard && window.isSecureContext ) {
+			navigator.clipboard.writeText( text ).then( done );
+		} else {
+			var $tmp = $( '<textarea>' ).val( text ).appendTo( 'body' ).trigger( 'select' );
+			document.execCommand( 'copy' );
+			$tmp.remove();
+			done();
+		}
+	} );
+
+	// Post editor box: publish now, with the caption as it is in the box.
+	$( document ).on( 'click', '.autoblog-social-publish', function () {
+		var $btn = $( this );
+		if ( $btn.data( 'confirm' ) && ! window.confirm( $btn.data( 'confirm' ) ) ) {
+			return;
+		}
+		var $form = $( '<form method="post">' ).attr( 'action', AutoBlogAdmin.postUrl );
+		var fields = {
+			action: 'autoblog_social_publish',
+			post: $btn.data( 'post' ),
+			network: $btn.data( 'network' ),
+			_wpnonce: $btn.data( 'nonce' ),
+			caption: $btn.closest( '.autoblog-social-col' ).find( 'textarea' ).val()
+		};
+		$.each( fields, function ( name, value ) {
+			$( '<input type="hidden">' ).attr( 'name', name ).val( value ).appendTo( $form );
+		} );
+		$btn.prop( 'disabled', true ).text( AutoBlogAdmin.i18n.publishing );
+		$form.appendTo( 'body' ).trigger( 'submit' );
+	} );
 }( jQuery ) );

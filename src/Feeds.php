@@ -27,6 +27,10 @@ class Feeds {
 			'url'                => '',
 			'source_type'        => 'auto',
 			'source_resolved'    => null,
+			'social'             => 0,
+			'social_facebook'    => 0,
+			'social_instagram'   => 0,
+			'social_instructions' => '',
 			'forcessl'           => 'yes',
 			'fullcontent'        => 0,
 			// Publishing.

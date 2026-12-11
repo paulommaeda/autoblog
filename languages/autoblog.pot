@@ -227,6 +227,21 @@ msgstr ""
 msgid "Looking for posts…"
 msgstr ""
 
+msgid "Copied!"
+msgstr ""
+
+msgid "Publishing…"
+msgstr ""
+
+msgid "Choose the Facebook Page:"
+msgstr ""
+
+msgid "no Instagram account linked to this Page"
+msgstr ""
+
+msgid "Connected. Click \"Save settings\" to keep it."
+msgstr ""
+
 msgid "Loading…"
 msgstr ""
 
@@ -393,6 +408,27 @@ msgid "Import the original as a draft"
 msgstr ""
 
 msgid "Import the original with the normal status"
+msgstr ""
+
+msgid "Social networks"
+msgstr ""
+
+msgid "Facebook & Instagram"
+msgstr ""
+
+msgid "Create a Facebook and an Instagram post for each imported post (summary, hashtags and adapted image)"
+msgstr ""
+
+msgid "Publish automatically on %s when the post is published"
+msgstr ""
+
+msgid "not connected yet"
+msgstr ""
+
+msgid "Extra instructions for the social summaries of this feed (optional)"
+msgstr ""
+
+msgid "Without automatic publishing, the texts and images are ready in the \"Facebook & Instagram\" box of each post, to copy and download. Posts imported as drafts are published on the networks when you publish them on the site."
 msgstr ""
 
 msgid "Publishing"
@@ -809,6 +845,93 @@ msgstr ""
 msgid "Generate a new secret key (the old URL stops working)"
 msgstr ""
 
+msgid "AutoBlog can create a Facebook and an Instagram version of each imported post (summary, hashtags and the featured image adapted to each network) and publish them automatically. Turn it on in each feed, under \"Social networks\"."
+msgstr ""
+
+msgid "Meta access token"
+msgstr ""
+
+msgid "Defined in wp-config.php (AUTOBLOG_META_TOKEN)."
+msgstr ""
+
+msgid "Saved — leave empty to keep it"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Connect / find Pages"
+msgstr ""
+
+msgid "Paste a long-lived user token (or a Page token) with the permissions pages_show_list, pages_manage_posts, pages_read_engagement, instagram_basic and instagram_content_publish, then click \"Connect\". AutoBlog finds your Pages, saves the Page token (which does not expire) and the linked Instagram account. Step by step in the README."
+msgstr ""
+
+msgid "Connected accounts"
+msgstr ""
+
+msgid "Facebook Page ID"
+msgstr ""
+
+msgid "Instagram account ID"
+msgstr ""
+
+msgid "Filled in by \"Connect\". Instagram needs a professional (business or creator) account linked to the Facebook Page."
+msgstr ""
+
+msgid "Facebook post"
+msgstr ""
+
+msgid "Photo with the adapted image and the link in the text"
+msgstr ""
+
+msgid "Link preview (Facebook builds the card from the site)"
+msgstr ""
+
+msgid "Instagram image"
+msgstr ""
+
+msgid "Image design"
+msgstr ""
+
+msgid "Write the post title and the site name on the image"
+msgstr ""
+
+msgid "Accent color"
+msgstr ""
+
+msgid "The image is cropped to fill the format. Posts without a featured image get a colored card with the title."
+msgstr ""
+
+msgid "Instagram call to action"
+msgstr ""
+
+msgid "Full story at the link in bio."
+msgstr ""
+
+msgid "Instagram captions cannot have clickable links. Type - to leave it out."
+msgstr ""
+
+msgid "Fixed hashtags"
+msgstr ""
+
+msgid "Added to every post, after the ones chosen by the AI."
+msgstr ""
+
+msgid "Instructions for the AI"
+msgstr ""
+
+msgid "E.g.: informal tone, speak to young readers, always end with a question."
+msgstr ""
+
+msgid "The summaries use the AI provider of the feed (or the default one). Without an API key, the post excerpt is used."
+msgstr ""
+
+msgid "Graph API version"
+msgstr ""
+
+msgid "Change only if Meta retires this version."
+msgstr ""
+
 msgid "Version"
 msgstr ""
 
@@ -833,13 +956,121 @@ msgstr ""
 msgid "GitHub token (optional)"
 msgstr ""
 
-msgid "Remove"
-msgstr ""
-
 msgid "Only needed if the repository becomes private."
 msgstr ""
 
 msgid "Save settings"
+msgstr ""
+
+msgid "In the queue to be published"
+msgstr ""
+
+msgid "Error"
+msgstr ""
+
+msgid "Create a Facebook and an Instagram version of this post: a short summary with hashtags and the featured image adapted to each network."
+msgstr ""
+
+msgid "Generate social posts"
+msgstr ""
+
+msgid "Save the post first if you changed the title, text or featured image."
+msgstr ""
+
+msgid "Download image"
+msgstr ""
+
+msgid "{link} is replaced by the post address."
+msgstr ""
+
+msgid "View the published post"
+msgstr ""
+
+msgid "Publish automatically when the post is published"
+msgstr ""
+
+msgid "Copy text"
+msgstr ""
+
+msgid "This was already published. Publish again?"
+msgstr ""
+
+msgid "Publish on %s now"
+msgstr ""
+
+msgid "Connect to publish automatically"
+msgstr ""
+
+msgid "Generate again"
+msgstr ""
+
+msgid "Texts made from the excerpt (no AI key)."
+msgstr ""
+
+msgid "Texts written by AI."
+msgstr ""
+
+msgid "Landscape 1.91:1 (1200×630)"
+msgstr ""
+
+msgid "Square 1:1 (1080×1080)"
+msgstr ""
+
+msgid "Portrait 4:5 (1080×1350)"
+msgstr ""
+
+msgid "Could not create the uploads/autoblog-social folder."
+msgstr ""
+
+msgid "The post has no featured image and the server has no GD library to draw one."
+msgstr ""
+
+msgid "Could not save the social image."
+msgstr ""
+
+msgid "No Meta access token. Connect Facebook/Instagram in AutoBlog → Settings."
+msgstr ""
+
+msgid "The access token expired or was revoked. Connect again in AutoBlog → Settings."
+msgstr ""
+
+msgid "No Facebook Page found for this token. Give it the pages_show_list, pages_manage_posts, pages_read_engagement, instagram_basic and instagram_content_publish permissions."
+msgstr ""
+
+msgid "Instagram could not process the image (%s). The image must be a public JPEG on your site."
+msgstr ""
+
+msgid "Instagram is still processing the image. It will be tried again later."
+msgstr ""
+
+msgid "Post not found."
+msgstr ""
+
+msgid "AI failed, the summary was made from the excerpt: %s"
+msgstr ""
+
+msgid "Read more:"
+msgstr ""
+
+msgid "The AI answer could not be read."
+msgstr ""
+
+msgid "%s is not connected. Set it up in AutoBlog → Settings."
+msgstr ""
+
+msgid "Facebook & Instagram (AutoBlog)"
+msgstr ""
+
+msgid "Facebook and Instagram posts generated."
+msgstr ""
+
+msgid "Publish the post on the site first: the social post links to it."
+msgstr ""
+
+msgid "An import is running, so the post was queued and will be published in a moment."
+msgstr ""
+
+msgid "Published on %s."
 msgstr ""
 
 msgid "Every %d minute"

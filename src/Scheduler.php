@@ -96,6 +96,17 @@ class Scheduler {
 
 		$done = 0;
 		try {
+			// Facebook/Instagram publishing shares the same one-at-a-time queue.
+			if ( ( 0 === $limit || $done < $limit ) && Social\Social::run_one() ) {
+				$result['social'] = array(
+					'imported' => 0,
+					'updated'  => 0,
+					'skipped'  => 0,
+					'errors'   => array(),
+					'work'     => 1,
+				);
+				++$done;
+			}
 			foreach ( Feeds::due( 20 ) as $feed_id ) {
 				if ( time() - $start > $budget || ( $limit > 0 && $done >= $limit ) ) {
 					break;
@@ -108,7 +119,7 @@ class Scheduler {
 			Lock::release();
 		}
 
-		if ( Feeds::due( 1 ) ) {
+		if ( Feeds::due( 1 ) || Social\Social::has_pending() ) {
 			self::queue_next();
 		}
 		return $result;

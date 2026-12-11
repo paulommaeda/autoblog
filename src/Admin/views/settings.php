@@ -155,6 +155,113 @@ $autoblog_has_update = $release && version_compare( $release['version'], AUTOBLO
 			</table>
 		</div>
 
+		<div class="autoblog-card" id="autoblog-social">
+			<h2><span class="dashicons dashicons-share"></span> <?php esc_html_e( 'Facebook & Instagram', 'autoblog' ); ?></h2>
+			<p><?php esc_html_e( 'AutoBlog can create a Facebook and an Instagram version of each imported post (summary, hashtags and the featured image adapted to each network) and publish them automatically. Turn it on in each feed, under "Social networks".', 'autoblog' ); ?></p>
+			<?php
+			$autoblog_meta_constant = defined( 'AUTOBLOG_META_TOKEN' ) && AUTOBLOG_META_TOKEN;
+			$autoblog_meta_set      = '' !== \AutoBlog\Social\Graph::stored_token();
+			?>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="ab-meta-token"><?php esc_html_e( 'Meta access token', 'autoblog' ); ?></label></th>
+					<td>
+						<?php if ( $autoblog_meta_constant ) : ?>
+							<p><?php esc_html_e( 'Defined in wp-config.php (AUTOBLOG_META_TOKEN).', 'autoblog' ); ?></p>
+						<?php else : ?>
+							<input type="password" id="ab-meta-token" class="regular-text" name="autoblog[meta_token]" value="" autocomplete="off" placeholder="<?php echo esc_attr( $autoblog_meta_set ? __( 'Saved — leave empty to keep it', 'autoblog' ) : 'EAA…' ); ?>">
+							<?php if ( $autoblog_meta_set ) : ?>
+								<label><input type="checkbox" name="autoblog[remove_meta_token]" value="1"> <?php esc_html_e( 'Remove', 'autoblog' ); ?></label>
+							<?php endif; ?>
+						<?php endif; ?>
+						<button type="button" class="button autoblog-meta-connect"><?php esc_html_e( 'Connect / find Pages', 'autoblog' ); ?></button>
+						<div class="autoblog-meta-result"></div>
+						<p class="description">
+							<?php esc_html_e( 'Paste a long-lived user token (or a Page token) with the permissions pages_show_list, pages_manage_posts, pages_read_engagement, instagram_basic and instagram_content_publish, then click "Connect". AutoBlog finds your Pages, saves the Page token (which does not expire) and the linked Instagram account. Step by step in the README.', 'autoblog' ); ?>
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Connected accounts', 'autoblog' ); ?></th>
+					<td>
+						<p>
+							<label><?php esc_html_e( 'Facebook Page ID', 'autoblog' ); ?> <input type="text" id="ab-fb-page-id" name="autoblog[fb_page_id]" value="<?php echo esc_attr( $settings['fb_page_id'] ); ?>" class="regular-text"></label>
+							<input type="hidden" id="ab-fb-page-name" name="autoblog[fb_page_name]" value="<?php echo esc_attr( $settings['fb_page_name'] ); ?>">
+							<?php if ( $settings['fb_page_name'] ) : ?><strong><?php echo esc_html( $settings['fb_page_name'] ); ?></strong><?php endif; ?>
+						</p>
+						<p>
+							<label><?php esc_html_e( 'Instagram account ID', 'autoblog' ); ?> <input type="text" id="ab-ig-user-id" name="autoblog[ig_user_id]" value="<?php echo esc_attr( $settings['ig_user_id'] ); ?>" class="regular-text"></label>
+							<input type="hidden" id="ab-ig-username" name="autoblog[ig_username]" value="<?php echo esc_attr( $settings['ig_username'] ); ?>">
+							<?php if ( $settings['ig_username'] ) : ?><strong>@<?php echo esc_html( $settings['ig_username'] ); ?></strong><?php endif; ?>
+						</p>
+						<p class="description"><?php esc_html_e( 'Filled in by "Connect". Instagram needs a professional (business or creator) account linked to the Facebook Page.', 'autoblog' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Facebook post', 'autoblog' ); ?></th>
+					<td>
+						<select name="autoblog[facebook_mode]">
+							<option value="photo" <?php selected( $settings['facebook_mode'], 'photo' ); ?>><?php esc_html_e( 'Photo with the adapted image and the link in the text', 'autoblog' ); ?></option>
+							<option value="link" <?php selected( $settings['facebook_mode'], 'link' ); ?>><?php esc_html_e( 'Link preview (Facebook builds the card from the site)', 'autoblog' ); ?></option>
+						</select>
+						<select name="autoblog[facebook_format]">
+							<?php foreach ( \AutoBlog\Social\Cards::formats() as $autoblog_value => $autoblog_format ) : ?>
+								<option value="<?php echo esc_attr( $autoblog_value ); ?>" <?php selected( $settings['facebook_format'], $autoblog_value ); ?>><?php echo esc_html( $autoblog_format[0] ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Instagram image', 'autoblog' ); ?></th>
+					<td>
+						<select name="autoblog[instagram_format]">
+							<?php foreach ( \AutoBlog\Social\Cards::formats() as $autoblog_value => $autoblog_format ) : ?>
+								<?php
+								if ( 'landscape' === $autoblog_value ) {
+									continue;
+								}
+								?>
+								<option value="<?php echo esc_attr( $autoblog_value ); ?>" <?php selected( $settings['instagram_format'], $autoblog_value ); ?>><?php echo esc_html( $autoblog_format[0] ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Image design', 'autoblog' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="autoblog[social_overlay]" value="1" <?php checked( $settings['social_overlay'] ); ?>> <?php esc_html_e( 'Write the post title and the site name on the image', 'autoblog' ); ?></label>
+						<p><label><?php esc_html_e( 'Accent color', 'autoblog' ); ?> <input type="color" name="autoblog[social_color]" value="<?php echo esc_attr( $settings['social_color'] ); ?>"></label></p>
+						<p class="description"><?php esc_html_e( 'The image is cropped to fill the format. Posts without a featured image get a colored card with the title.', 'autoblog' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="ab-social-link-text"><?php esc_html_e( 'Instagram call to action', 'autoblog' ); ?></label></th>
+					<td>
+						<input type="text" id="ab-social-link-text" class="regular-text" name="autoblog[social_link_text]" value="<?php echo esc_attr( $settings['social_link_text'] ); ?>" placeholder="<?php esc_attr_e( 'Full story at the link in bio.', 'autoblog' ); ?>">
+						<p class="description"><?php esc_html_e( 'Instagram captions cannot have clickable links. Type - to leave it out.', 'autoblog' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="ab-social-hashtags"><?php esc_html_e( 'Fixed hashtags', 'autoblog' ); ?></label></th>
+					<td>
+						<input type="text" id="ab-social-hashtags" class="regular-text" name="autoblog[social_hashtags]" value="<?php echo esc_attr( $settings['social_hashtags'] ); ?>" placeholder="#meusite #noticias">
+						<p class="description"><?php esc_html_e( 'Added to every post, after the ones chosen by the AI.', 'autoblog' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="ab-social-instructions"><?php esc_html_e( 'Instructions for the AI', 'autoblog' ); ?></label></th>
+					<td>
+						<textarea id="ab-social-instructions" class="large-text" rows="3" name="autoblog[social_instructions]" placeholder="<?php esc_attr_e( 'E.g.: informal tone, speak to young readers, always end with a question.', 'autoblog' ); ?>"><?php echo esc_textarea( $settings['social_instructions'] ); ?></textarea>
+						<p class="description"><?php esc_html_e( 'The summaries use the AI provider of the feed (or the default one). Without an API key, the post excerpt is used.', 'autoblog' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="ab-graph-version"><?php esc_html_e( 'Graph API version', 'autoblog' ); ?></label></th>
+					<td><input type="text" id="ab-graph-version" class="small-text" name="autoblog[graph_version]" value="<?php echo esc_attr( $settings['graph_version'] ); ?>"> <span class="description"><?php esc_html_e( 'Change only if Meta retires this version.', 'autoblog' ); ?></span></td>
+				</tr>
+			</table>
+		</div>
+
 		<div class="autoblog-card">
 			<h2><span class="dashicons dashicons-update"></span> <?php esc_html_e( 'Updates', 'autoblog' ); ?></h2>
 			<table class="form-table" role="presentation">

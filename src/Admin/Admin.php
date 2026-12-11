@@ -81,7 +81,7 @@ class Admin {
 	 * @param string $hook Screen hook.
 	 */
 	public function assets( $hook ) {
-		if ( false === strpos( (string) $hook, 'autoblog' ) ) {
+		if ( false === strpos( (string) $hook, 'autoblog' ) && ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
 			return;
 		}
 		wp_enqueue_style( 'autoblog-admin', AUTOBLOG_URL . 'assets/admin.css', array(), AUTOBLOG_VERSION );
@@ -93,8 +93,15 @@ class Admin {
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'autoblog_models' ),
 				'detect'  => wp_create_nonce( 'autoblog_detect' ),
+				'meta'    => wp_create_nonce( 'autoblog_meta_connect' ),
+				'postUrl' => admin_url( 'admin-post.php' ),
 				'i18n'    => array(
 					'detecting' => __( 'Looking for posts…', 'autoblog' ),
+					'copied'    => __( 'Copied!', 'autoblog' ),
+					'publishing' => __( 'Publishing…', 'autoblog' ),
+					'pickPage'  => __( 'Choose the Facebook Page:', 'autoblog' ),
+					'noIg'      => __( 'no Instagram account linked to this Page', 'autoblog' ),
+					'connected' => __( 'Connected. Click "Save settings" to keep it.', 'autoblog' ),
 					'loading' => __( 'Loading…', 'autoblog' ),
 					'found'   => __( '%d models found. Pick one in the field.', 'autoblog' ),
 					'confirm' => __( 'Delete this feed? Imported posts are kept.', 'autoblog' ),
@@ -346,6 +353,10 @@ class Admin {
 			'title'              => sanitize_text_field( $get( 'title' ) ),
 			'url'                => esc_url_raw( trim( (string) $get( 'url' ) ) ),
 			'source_type'        => $choice( 'source_type', array_keys( Sources::types() ) ),
+			'social'             => $bool( 'social' ),
+			'social_facebook'    => $bool( 'social_facebook' ),
+			'social_instagram'   => $bool( 'social_instagram' ),
+			'social_instructions' => sanitize_textarea_field( (string) $get( 'social_instructions' ) ),
 			'forcessl'           => empty( $in['forcessl'] ) ? 'no' : 'yes',
 			'fullcontent'        => $bool( 'fullcontent' ),
 			'posttype'           => in_array( $get( 'posttype' ), $post_types, true ) ? $get( 'posttype' ) : 'post',
@@ -480,6 +491,19 @@ class Admin {
 			'max_input_chars'  => absint( isset( $in['max_input_chars'] ) ? $in['max_input_chars'] : 60000 ),
 			'items_per_run'    => absint( isset( $in['items_per_run'] ) ? $in['items_per_run'] : 1 ),
 			'pause'            => absint( isset( $in['pause'] ) ? $in['pause'] : 60 ),
+			'fb_page_id'       => preg_replace( '/[^0-9]/', '', isset( $in['fb_page_id'] ) ? (string) $in['fb_page_id'] : '' ),
+			'fb_page_name'     => sanitize_text_field( isset( $in['fb_page_name'] ) ? $in['fb_page_name'] : '' ),
+			'ig_user_id'       => preg_replace( '/[^0-9]/', '', isset( $in['ig_user_id'] ) ? (string) $in['ig_user_id'] : '' ),
+			'ig_username'      => sanitize_text_field( isset( $in['ig_username'] ) ? $in['ig_username'] : '' ),
+			'graph_version'    => isset( $in['graph_version'] ) && preg_match( '/^v\d+\.\d+$/', trim( $in['graph_version'] ) ) ? trim( $in['graph_version'] ) : 'v26.0',
+			'facebook_mode'    => isset( $in['facebook_mode'] ) && 'link' === $in['facebook_mode'] ? 'link' : 'photo',
+			'facebook_format'  => isset( $in['facebook_format'] ) && array_key_exists( $in['facebook_format'], \AutoBlog\Social\Cards::formats() ) ? $in['facebook_format'] : 'landscape',
+			'instagram_format' => isset( $in['instagram_format'] ) && in_array( $in['instagram_format'], array( 'square', 'portrait' ), true ) ? $in['instagram_format'] : 'portrait',
+			'social_overlay'   => empty( $in['social_overlay'] ) ? 0 : 1,
+			'social_color'     => isset( $in['social_color'] ) && sanitize_hex_color( $in['social_color'] ) ? sanitize_hex_color( $in['social_color'] ) : '#1e66f5',
+			'social_link_text' => sanitize_text_field( isset( $in['social_link_text'] ) ? $in['social_link_text'] : '' ),
+			'social_hashtags'  => sanitize_text_field( isset( $in['social_hashtags'] ) ? $in['social_hashtags'] : '' ),
+			'social_instructions' => sanitize_textarea_field( isset( $in['social_instructions'] ) ? $in['social_instructions'] : '' ),
 			'log_days'         => max( 1, absint( isset( $in['log_days'] ) ? $in['log_days'] : 14 ) ),
 		);
 
@@ -491,6 +515,11 @@ class Admin {
 			} elseif ( ! empty( $in[ $field ] ) ) {
 				$values[ $field ] = trim( sanitize_text_field( $in[ $field ] ) );
 			}
+		}
+		if ( ! empty( $in['remove_meta_token'] ) ) {
+			$values['meta_token'] = '';
+		} elseif ( ! empty( $in['meta_token'] ) ) {
+			$values['meta_token'] = trim( sanitize_text_field( $in['meta_token'] ) );
 		}
 		if ( ! empty( $in['remove_github_token'] ) ) {
 			$values['github_token'] = '';

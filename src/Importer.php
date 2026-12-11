@@ -453,6 +453,14 @@ class Importer {
 
 		$this->handle_images( $post_id, $item, $original_content, $article );
 
+		if ( ! $existing ) {
+			try {
+				Social\Social::after_import( $post_id, $meta );
+			} catch ( \Throwable $e ) {
+				$this->error( Logger::PROCESSING_ERRORS, 'Social: ' . $e->getMessage() );
+			}
+		}
+
 		if ( $existing ) {
 			$this->stats['updated']++;
 			do_action( 'autoblog_post_post_update', $post_id, $meta, $item );

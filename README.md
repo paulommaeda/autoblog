@@ -19,6 +19,7 @@ Plugin WordPress que importa posts automaticamente de feeds RSS/Atom **ou de qua
 - **Publicação**: tipo de post, status, autor, categoria, tags, categorias do feed como tags/categorias, data original ou da importação, link para a fonte, URL canônica (compatível com Yoast e Rank Math).
 - **Duplicados** detectados por GUID e link; opção de atualizar posts quando o original muda.
 - **Registro** de processamento e estatísticas.
+- **Facebook e Instagram**: resumo com hashtags e imagem destacada adaptada a cada rede, com publicação automática (veja [Facebook e Instagram](#facebook-e-instagram)).
 - **Um post por vez**: as importações nunca rodam em paralelo; cada execução importa 1 post e a próxima só começa quando a anterior termina, com pausa configurável (padrão de 60 s). Ideal para hospedagem compartilhada.
 - **Cron**: WP-Cron, URL secreta para cron real do servidor ou WP-CLI.
 - **Atualizações pelo painel do WordPress** direto das releases deste repositório.
@@ -71,6 +72,30 @@ Dicas:
 - Sites montados só com JavaScript (a página chega vazia sem o navegador executar scripts) e sites que bloqueiam robôs não funcionam na leitura da página.
 - Respeite os direitos autorais: prefira reescrever com IA, manter o link para a fonte e a URL canônica, ou importar apenas de sites que permitem a reprodução.
 
+## Facebook e Instagram
+
+Ative em cada feed, na seção **Redes sociais**. A cada post importado, o AutoBlog:
+
+1. escreve um **resumo para o Facebook** (2 a 3 frases + link) e uma **legenda para o Instagram** (primeira linha forte, frases curtas e a chamada "Matéria completa no link da bio"), com **hashtags**. Usa o provedor de IA do feed ou o padrão; sem chave de IA, monta o texto a partir do resumo do post;
+2. **adapta a imagem destacada**: recorta e redimensiona para o Facebook (1200×630) e para o Instagram (1080×1350), e, se você quiser, escreve o título e o nome do site por cima, com um degradê escuro para dar leitura. Posts sem imagem ganham um cartão colorido com o título;
+3. **publica** na Página do Facebook e no Instagram, se a publicação automática estiver marcada no feed.
+
+Tudo aparece na caixa **Facebook e Instagram** do editor do post, onde dá para editar os textos, baixar as imagens, gerar de novo ou publicar na hora. A caixa também funciona em posts escritos à mão.
+
+A publicação entra na mesma fila de **um post por vez** das importações. Posts em rascunho ou agendados só vão para as redes quando forem publicados no site.
+
+### Conectar a Página do Facebook e o Instagram
+
+Requisitos: uma **Página do Facebook** e uma conta **profissional do Instagram** (Empresa ou Criador de conteúdo) **vinculada a essa Página**. Seu site precisa estar no ar com HTTPS, porque o Instagram baixa a imagem direto do site.
+
+1. Em [developers.facebook.com](https://developers.facebook.com/apps), crie um app (tipo **Empresa**). Ele pode ficar em modo de desenvolvimento enquanto só você, que é administrador da Página, usa.
+2. Abra o **Graph API Explorer** (menu Ferramentas), escolha o seu app e em **Permissões** adicione: `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`, `instagram_basic`, `instagram_content_publish` (e `business_management`, se a Página estiver num Gerenciador de Negócios). Clique em **Generate Access Token** e autorize a Página e o Instagram.
+3. Copie o token, abra o **Depurador de token de acesso** (Ferramentas → Access Token Debugger), cole e clique em **Estender token de acesso**. Copie o token longo gerado.
+4. No WordPress, em **AutoBlog → Configurações → Facebook e Instagram**, cole o token e clique em **Conectar / encontrar Páginas**. Escolha a Página e clique em **Salvar configurações**. O plugin guarda o token da Página, que não expira, e o ID da conta do Instagram.
+5. No feed, marque **Publicar automaticamente no Facebook/Instagram**.
+
+Se a senha do Facebook mudar ou o acesso for removido, o token deixa de funcionar. O AutoBlog avisa na caixa do post, e é só repetir os passos 2 a 4. Para não guardar o token no banco de dados, defina `define( 'AUTOBLOG_META_TOKEN', '...' );` no `wp-config.php`.
+
 ## Cron
 
 O WP-Cron só roda quando o site recebe visitas. Para importações no horário certo, crie um cron job no servidor com a URL secreta mostrada em **Configurações**:
@@ -114,6 +139,8 @@ O GitHub Actions (`.github/workflows/release.yml`) valida a versão, gera o `aut
 
 Ganchos mantidos da versão 4.x: `autoblog_pre_post_insert`, `autoblog_pre_post_update`, `autoblog_post_post_insert`, `autoblog_post_post_update`, `autoblog_post_content_before_import`, `autoblog_feed_details`, `autoblog_update_duplicates`, `autoblog_terms_assigned`, `autoblog_source_link`.
 
+Redes sociais: `autoblog_social_caption` (texto final de cada rede), `autoblog_social_system_prompt`, `autoblog_social_font` (outra fonte TTF para a imagem), `autoblog_instagram_poll_seconds`, ação `autoblog_social_published`.
+
 Fontes: `autoblog_article_links` (ajustar a lista de links de artigos lidos de uma página), `autoblog_article_link_min_score` (rigor da detecção de links, padrão 4), `autoblog_user_agent`.
 
 Novos: `autoblog_ai_providers` (registrar outro provedor), `autoblog_ai_system_prompt`, `autoblog_ai_result`, `autoblog_openai_request`, `autoblog_anthropic_request`, `autoblog_gemini_request`, `autoblog_run_time_budget`.
@@ -125,3 +152,5 @@ Desinstalar o plugin remove as configurações, mas mantém feeds e registros (c
 ## Licença
 
 GPL-2.0-or-later. Baseado no AutoBlog 4.1.1 © Incsub / WPMU DEV.
+
+A fonte DejaVu Sans Bold (`assets/fonts/`) é distribuída sob a licença livre Bitstream Vera/DejaVu, incluída em `assets/fonts/LICENSE-DejaVu.txt`.

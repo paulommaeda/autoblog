@@ -227,6 +227,21 @@ msgstr "Prévia do feed"
 msgid "Looking for posts…"
 msgstr "Procurando posts…"
 
+msgid "Copied!"
+msgstr "Copiado!"
+
+msgid "Publishing…"
+msgstr "Publicando…"
+
+msgid "Choose the Facebook Page:"
+msgstr "Escolha a Página do Facebook:"
+
+msgid "no Instagram account linked to this Page"
+msgstr "nenhuma conta do Instagram vinculada a esta Página"
+
+msgid "Connected. Click \"Save settings\" to keep it."
+msgstr "Conectado. Clique em \"Salvar configurações\" para guardar."
+
 msgid "Loading…"
 msgstr "Carregando…"
 
@@ -394,6 +409,27 @@ msgstr "Importar o original como rascunho"
 
 msgid "Import the original with the normal status"
 msgstr "Importar o original com o status normal"
+
+msgid "Social networks"
+msgstr "Redes sociais"
+
+msgid "Facebook & Instagram"
+msgstr "Facebook e Instagram"
+
+msgid "Create a Facebook and an Instagram post for each imported post (summary, hashtags and adapted image)"
+msgstr "Criar um post para o Facebook e outro para o Instagram a cada post importado (resumo, hashtags e imagem adaptada)"
+
+msgid "Publish automatically on %s when the post is published"
+msgstr "Publicar automaticamente no %s quando o post for publicado"
+
+msgid "not connected yet"
+msgstr "ainda não conectado"
+
+msgid "Extra instructions for the social summaries of this feed (optional)"
+msgstr "Instruções extras para os resumos das redes deste feed (opcional)"
+
+msgid "Without automatic publishing, the texts and images are ready in the \"Facebook & Instagram\" box of each post, to copy and download. Posts imported as drafts are published on the networks when you publish them on the site."
+msgstr "Sem a publicação automática, os textos e as imagens ficam prontos na caixa \"Facebook e Instagram\" de cada post, para copiar e baixar. Posts importados como rascunho vão para as redes quando você os publicar no site."
 
 msgid "Publishing"
 msgstr "Publicação"
@@ -809,6 +845,93 @@ msgstr "Ou com o WP-CLI:"
 msgid "Generate a new secret key (the old URL stops working)"
 msgstr "Gerar uma nova chave secreta (a URL antiga deixa de funcionar)"
 
+msgid "AutoBlog can create a Facebook and an Instagram version of each imported post (summary, hashtags and the featured image adapted to each network) and publish them automatically. Turn it on in each feed, under \"Social networks\"."
+msgstr "O AutoBlog pode criar uma versão para o Facebook e outra para o Instagram de cada post importado (resumo, hashtags e a imagem destacada adaptada a cada rede) e publicá-las automaticamente. Ative em cada feed, na seção \"Redes sociais\"."
+
+msgid "Meta access token"
+msgstr "Token de acesso da Meta"
+
+msgid "Defined in wp-config.php (AUTOBLOG_META_TOKEN)."
+msgstr "Definido no wp-config.php (AUTOBLOG_META_TOKEN)."
+
+msgid "Saved — leave empty to keep it"
+msgstr "Salvo — deixe vazio para manter"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Connect / find Pages"
+msgstr "Conectar / encontrar Páginas"
+
+msgid "Paste a long-lived user token (or a Page token) with the permissions pages_show_list, pages_manage_posts, pages_read_engagement, instagram_basic and instagram_content_publish, then click \"Connect\". AutoBlog finds your Pages, saves the Page token (which does not expire) and the linked Instagram account. Step by step in the README."
+msgstr "Cole um token de usuário de longa duração (ou um token de Página) com as permissões pages_show_list, pages_manage_posts, pages_read_engagement, instagram_basic e instagram_content_publish e clique em \"Conectar\". O AutoBlog encontra suas Páginas e guarda o token da Página (que não expira) e a conta do Instagram vinculada. Passo a passo no README."
+
+msgid "Connected accounts"
+msgstr "Contas conectadas"
+
+msgid "Facebook Page ID"
+msgstr "ID da Página do Facebook"
+
+msgid "Instagram account ID"
+msgstr "ID da conta do Instagram"
+
+msgid "Filled in by \"Connect\". Instagram needs a professional (business or creator) account linked to the Facebook Page."
+msgstr "Preenchidos pelo botão \"Conectar\". O Instagram precisa ser uma conta profissional (empresa ou criador) vinculada à Página do Facebook."
+
+msgid "Facebook post"
+msgstr "Post no Facebook"
+
+msgid "Photo with the adapted image and the link in the text"
+msgstr "Foto com a imagem adaptada e o link no texto"
+
+msgid "Link preview (Facebook builds the card from the site)"
+msgstr "Prévia de link (o Facebook monta o cartão a partir do site)"
+
+msgid "Instagram image"
+msgstr "Imagem do Instagram"
+
+msgid "Image design"
+msgstr "Visual da imagem"
+
+msgid "Write the post title and the site name on the image"
+msgstr "Escrever o título do post e o nome do site na imagem"
+
+msgid "Accent color"
+msgstr "Cor de destaque"
+
+msgid "The image is cropped to fill the format. Posts without a featured image get a colored card with the title."
+msgstr "A imagem é recortada para preencher o formato. Posts sem imagem destacada ganham um cartão colorido com o título."
+
+msgid "Instagram call to action"
+msgstr "Chamada no Instagram"
+
+msgid "Full story at the link in bio."
+msgstr "Matéria completa no link da bio."
+
+msgid "Instagram captions cannot have clickable links. Type - to leave it out."
+msgstr "Legendas do Instagram não têm links clicáveis. Digite - para não incluir."
+
+msgid "Fixed hashtags"
+msgstr "Hashtags fixas"
+
+msgid "Added to every post, after the ones chosen by the AI."
+msgstr "Adicionadas a todos os posts, depois das escolhidas pela IA."
+
+msgid "Instructions for the AI"
+msgstr "Instruções para a IA"
+
+msgid "E.g.: informal tone, speak to young readers, always end with a question."
+msgstr "Ex.: tom descontraído, fale com o público jovem, termine sempre com uma pergunta."
+
+msgid "The summaries use the AI provider of the feed (or the default one). Without an API key, the post excerpt is used."
+msgstr "Os resumos usam o provedor de IA do feed (ou o padrão). Sem chave de API, é usado o resumo do post."
+
+msgid "Graph API version"
+msgstr "Versão da Graph API"
+
+msgid "Change only if Meta retires this version."
+msgstr "Mude apenas se a Meta desativar esta versão."
+
 msgid "Version"
 msgstr "Versão"
 
@@ -833,14 +956,122 @@ msgstr "Novas versões publicadas no GitHub aparecem em Painel → Atualizaçõe
 msgid "GitHub token (optional)"
 msgstr "Token do GitHub (opcional)"
 
-msgid "Remove"
-msgstr "Remover"
-
 msgid "Only needed if the repository becomes private."
 msgstr "Só é necessário se o repositório se tornar privado."
 
 msgid "Save settings"
 msgstr "Salvar configurações"
+
+msgid "In the queue to be published"
+msgstr "Na fila para publicar"
+
+msgid "Error"
+msgstr "Erro"
+
+msgid "Create a Facebook and an Instagram version of this post: a short summary with hashtags and the featured image adapted to each network."
+msgstr "Crie uma versão deste post para o Facebook e outra para o Instagram: um resumo curto com hashtags e a imagem destacada adaptada a cada rede."
+
+msgid "Generate social posts"
+msgstr "Gerar posts para as redes"
+
+msgid "Save the post first if you changed the title, text or featured image."
+msgstr "Salve o post antes se mudou o título, o texto ou a imagem destacada."
+
+msgid "Download image"
+msgstr "Baixar imagem"
+
+msgid "{link} is replaced by the post address."
+msgstr "{link} é trocado pelo endereço do post."
+
+msgid "View the published post"
+msgstr "Ver o post publicado"
+
+msgid "Publish automatically when the post is published"
+msgstr "Publicar automaticamente quando o post for publicado"
+
+msgid "Copy text"
+msgstr "Copiar texto"
+
+msgid "This was already published. Publish again?"
+msgstr "Isto já foi publicado. Publicar de novo?"
+
+msgid "Publish on %s now"
+msgstr "Publicar no %s agora"
+
+msgid "Connect to publish automatically"
+msgstr "Conecte para publicar automaticamente"
+
+msgid "Generate again"
+msgstr "Gerar de novo"
+
+msgid "Texts made from the excerpt (no AI key)."
+msgstr "Textos feitos a partir do resumo (sem chave de IA)."
+
+msgid "Texts written by AI."
+msgstr "Textos escritos pela IA."
+
+msgid "Landscape 1.91:1 (1200×630)"
+msgstr "Horizontal 1,91:1 (1200×630)"
+
+msgid "Square 1:1 (1080×1080)"
+msgstr "Quadrado 1:1 (1080×1080)"
+
+msgid "Portrait 4:5 (1080×1350)"
+msgstr "Vertical 4:5 (1080×1350)"
+
+msgid "Could not create the uploads/autoblog-social folder."
+msgstr "Não foi possível criar a pasta uploads/autoblog-social."
+
+msgid "The post has no featured image and the server has no GD library to draw one."
+msgstr "O post não tem imagem destacada e o servidor não tem a biblioteca GD para desenhar uma."
+
+msgid "Could not save the social image."
+msgstr "Não foi possível salvar a imagem para as redes."
+
+msgid "No Meta access token. Connect Facebook/Instagram in AutoBlog → Settings."
+msgstr "Sem token de acesso da Meta. Conecte o Facebook/Instagram em AutoBlog → Configurações."
+
+msgid "The access token expired or was revoked. Connect again in AutoBlog → Settings."
+msgstr "O token de acesso expirou ou foi revogado. Conecte de novo em AutoBlog → Configurações."
+
+msgid "No Facebook Page found for this token. Give it the pages_show_list, pages_manage_posts, pages_read_engagement, instagram_basic and instagram_content_publish permissions."
+msgstr "Nenhuma Página do Facebook encontrada para este token. Dê a ele as permissões pages_show_list, pages_manage_posts, pages_read_engagement, instagram_basic e instagram_content_publish."
+
+msgid "Instagram could not process the image (%s). The image must be a public JPEG on your site."
+msgstr "O Instagram não conseguiu processar a imagem (%s). A imagem precisa ser um JPEG público no seu site."
+
+msgid "Instagram is still processing the image. It will be tried again later."
+msgstr "O Instagram ainda está processando a imagem. Será tentado de novo mais tarde."
+
+msgid "Post not found."
+msgstr "Post não encontrado."
+
+msgid "AI failed, the summary was made from the excerpt: %s"
+msgstr "A IA falhou, o resumo foi feito a partir do resumo do post: %s"
+
+msgid "Read more:"
+msgstr "Leia mais:"
+
+msgid "The AI answer could not be read."
+msgstr "Não foi possível ler a resposta da IA."
+
+msgid "%s is not connected. Set it up in AutoBlog → Settings."
+msgstr "O %s não está conectado. Configure em AutoBlog → Configurações."
+
+msgid "Facebook & Instagram (AutoBlog)"
+msgstr "Facebook e Instagram (AutoBlog)"
+
+msgid "Facebook and Instagram posts generated."
+msgstr "Posts para Facebook e Instagram gerados."
+
+msgid "Publish the post on the site first: the social post links to it."
+msgstr "Publique o post no site antes: o post das redes aponta para ele."
+
+msgid "An import is running, so the post was queued and will be published in a moment."
+msgstr "Há uma importação em andamento; o post entrou na fila e será publicado em instantes."
+
+msgid "Published on %s."
+msgstr "Publicado no %s."
 
 msgid "Every %d minute"
 msgid_plural "Every %d minutes"

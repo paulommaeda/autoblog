@@ -90,6 +90,10 @@ class CLI {
 			return;
 		}
 		foreach ( $results as $feed_id => $stats ) {
+			if ( 'social' === $feed_id ) {
+				WP_CLI::log( 'Published one post on Facebook/Instagram.' );
+				continue;
+			}
 			WP_CLI::log( sprintf( 'Feed #%d: %d imported, %d updated, %d skipped.', $feed_id, $stats['imported'], $stats['updated'], $stats['skipped'] ) );
 			foreach ( $stats['errors'] as $error ) {
 				WP_CLI::warning( $error );

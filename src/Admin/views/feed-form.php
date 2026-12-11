@@ -164,6 +164,35 @@ $autoblog_languages = array( 'Português (Brasil)', 'Português (Portugal)', 'En
 		</div>
 
 		<div class="autoblog-card">
+			<h2><span class="dashicons dashicons-share"></span> <?php esc_html_e( 'Social networks', 'autoblog' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Facebook & Instagram', 'autoblog' ); ?></th>
+					<td>
+						<label><input type="checkbox" id="ab-social" name="<?php echo esc_attr( $autoblog_name( 'social' ) ); ?>" value="1" <?php checked( $meta['social'] ); ?>> <?php esc_html_e( 'Create a Facebook and an Instagram post for each imported post (summary, hashtags and adapted image)', 'autoblog' ); ?></label>
+						<div class="autoblog-social-option">
+							<?php foreach ( \AutoBlog\Social\Social::labels() as $autoblog_network => $autoblog_label ) : ?>
+								<p>
+									<label><input type="checkbox" name="<?php echo esc_attr( $autoblog_name( 'social_' . $autoblog_network ) ); ?>" value="1" <?php checked( $meta[ 'social_' . $autoblog_network ] ); ?>>
+									<?php
+									/* translators: %s: network */
+									echo esc_html( sprintf( __( 'Publish automatically on %s when the post is published', 'autoblog' ), $autoblog_label ) );
+									?>
+									</label>
+									<?php if ( ! \AutoBlog\Social\Social::connected( $autoblog_network ) ) : ?>
+										— <a href="<?php echo esc_url( admin_url( 'admin.php?page=autoblog-settings#autoblog-social' ) ); ?>"><?php esc_html_e( 'not connected yet', 'autoblog' ); ?></a>
+									<?php endif; ?>
+								</p>
+							<?php endforeach; ?>
+							<p><textarea class="large-text" rows="2" name="<?php echo esc_attr( $autoblog_name( 'social_instructions' ) ); ?>" placeholder="<?php esc_attr_e( 'Extra instructions for the social summaries of this feed (optional)', 'autoblog' ); ?>"><?php echo esc_textarea( $meta['social_instructions'] ); ?></textarea></p>
+							<p class="description"><?php esc_html_e( 'Without automatic publishing, the texts and images are ready in the "Facebook & Instagram" box of each post, to copy and download. Posts imported as drafts are published on the networks when you publish them on the site.', 'autoblog' ); ?></p>
+						</div>
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="autoblog-card">
 			<h2><span class="dashicons dashicons-admin-post"></span> <?php esc_html_e( 'Publishing', 'autoblog' ); ?></h2>
 			<table class="form-table" role="presentation">
 				<tr>

@@ -25,4 +25,10 @@ if ( defined( 'AUTOBLOG_UNINSTALL_DELETE_DATA' ) && AUTOBLOG_UNINSTALL_DELETE_DA
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->base_prefix}autoblog" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->base_prefix}autoblog_log" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	delete_site_option( 'autoblog_db_version' );
+	$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ('_autoblog_social', '_autoblog_social_next')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$autoblog_dir = trailingslashit( wp_upload_dir()['basedir'] ) . 'autoblog-social';
+	foreach ( (array) glob( $autoblog_dir . '/*.jpg' ) as $autoblog_file ) {
+		wp_delete_file( $autoblog_file );
+	}
+	@rmdir( $autoblog_dir ); // phpcs:ignore
 }
