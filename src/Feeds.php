@@ -25,6 +25,8 @@ class Feeds {
 			// Source.
 			'title'              => '',
 			'url'                => '',
+			'source_type'        => 'auto',
+			'source_resolved'    => null,
 			'forcessl'           => 'yes',
 			'fullcontent'        => 0,
 			// Publishing.

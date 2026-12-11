@@ -137,7 +137,7 @@ class Importer {
 
 		do_action( 'autoblog_pre_process_feed', $this->feed['feed_id'], $meta );
 
-		$simplepie = self::fetch( $meta['url'], 'no' !== $meta['forcessl'] );
+		$simplepie = Sources::load( $meta, (int) $this->feed['feed_id'] );
 		if ( is_wp_error( $simplepie ) ) {
 			$this->error( Logger::FETCHING_ERRORS, $simplepie->get_error_message() );
 			return;
@@ -226,22 +226,54 @@ class Importer {
 	 * @param object $item SimplePie item.
 	 */
 	private function process_item( $item ) {
-		$meta  = $this->meta;
+		$meta     = $this->meta;
+		$link     = trim( (string) $item->get_permalink() );
+		$existing = self::find_duplicate( $item );
+		$update   = $existing && apply_filters( 'autoblog_update_duplicates', ! empty( $meta['overridedups'] ), $meta );
+
+		// Already imported: skip before downloading anything else.
+		if ( $existing && ! $update ) {
+			$this->stats['skipped']++;
+			$this->logger->log(
+				Logger::DUPLICATE_POST,
+				array(
+					'post_id' => $existing,
+					'title'   => get_the_title( $existing ),
+				)
+			);
+			return;
+		}
+
+		$is_page = $item instanceof Source\Item && $item->is_page();
+		if ( $is_page && ! $existing && $this->was_rejected( $link ) ) {
+			return;
+		}
+		if ( $is_page && '' !== $item->get_error() ) {
+			$this->logger->log(
+				Logger::FULLCONTENT_FAILED,
+				array(
+					'title'   => $item->get_list_title() ? $item->get_list_title() : $link,
+					'message' => $item->get_error(),
+				)
+			);
+			return;
+		}
+
 		$title = trim( html_entity_decode( (string) $item->get_title(), ENT_QUOTES, 'UTF-8' ) );
-		$link  = trim( (string) $item->get_permalink() );
 
 		if ( ! self::matches_filters( $item, $meta ) ) {
 			$this->logger->log( Logger::POST_DOESNT_MATCH, array( 'title' => $title ) );
+			if ( $is_page ) {
+				$this->remember_rejected( $link );
+			}
 			return;
 		}
 
 		$original_content = trim( (string) $item->get_content() );
 		$hash             = md5( $title . "\n" . $original_content );
 
-		$existing = self::find_duplicate( $item );
 		if ( $existing ) {
-			$update = apply_filters( 'autoblog_update_duplicates', ! empty( $meta['overridedups'] ), $meta );
-			if ( ! $update || get_post_meta( $existing, '_autoblog_hash', true ) === $hash ) {
+			if ( get_post_meta( $existing, '_autoblog_hash', true ) === $hash ) {
 				$this->stats['skipped']++;
 				$this->logger->log(
 					Logger::DUPLICATE_POST,
@@ -264,7 +296,7 @@ class Importer {
 			'og_image'   => '',
 		);
 
-		if ( ! empty( $meta['fullcontent'] ) && $link ) {
+		if ( ! empty( $meta['fullcontent'] ) && $link && ! $is_page ) {
 			$full = ContentExtractor::fetch( $link );
 			if ( is_wp_error( $full ) ) {
 				$this->logger->log(
@@ -728,6 +760,31 @@ class Importer {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Pages read from a blog listing that did not pass the filters are
+	 * remembered for a week, so they are not downloaded on every run.
+	 *
+	 * @param string $link Article URL.
+	 * @return bool
+	 */
+	private function was_rejected( $link ) {
+		$seen = get_transient( 'autoblog_rejected_' . $this->feed['feed_id'] );
+		return is_array( $seen ) && in_array( md5( $link ), $seen, true );
+	}
+
+	/**
+	 * Remembers a page that did not pass the filters.
+	 *
+	 * @param string $link Article URL.
+	 */
+	private function remember_rejected( $link ) {
+		$key    = 'autoblog_rejected_' . $this->feed['feed_id'];
+		$seen   = get_transient( $key );
+		$seen   = is_array( $seen ) ? $seen : array();
+		$seen[] = md5( $link );
+		set_transient( $key, array_slice( array_unique( $seen ), -300 ), WEEK_IN_SECONDS );
 	}
 
 	/**

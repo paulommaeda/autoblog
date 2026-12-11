@@ -2,11 +2,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AutoBlog\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nLanguage: pt_BR\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
-msgid "The original page returned HTTP %d."
-msgstr "A página original retornou HTTP %d."
-
 msgid "Could not find the article text on the original page."
 msgstr "Não foi possível encontrar o texto do artigo na página original."
+
+msgid "The page returned HTTP %d."
+msgstr "A página retornou HTTP %d."
 
 msgid "Automatic (media tags, enclosure, og:image, first image)"
 msgstr "Automático (tags media, enclosure, og:image, primeira imagem)"
@@ -91,6 +91,48 @@ msgstr "Feed processado, nada novo"
 
 msgid "Every 5 minutes (AutoBlog)"
 msgstr "A cada 5 minutos (AutoBlog)"
+
+msgid "Detect automatically"
+msgstr "Detectar automaticamente"
+
+msgid "RSS / Atom feed"
+msgstr "Feed RSS / Atom"
+
+msgid "WordPress site (REST API)"
+msgstr "Site WordPress (API REST)"
+
+msgid "Blog page (read the article links)"
+msgstr "Página do blog (ler os links dos artigos)"
+
+msgid "RSS"
+msgstr "RSS"
+
+msgid "WordPress API"
+msgstr "API WordPress"
+
+msgid "Page"
+msgstr "Página"
+
+msgid "Invalid URL."
+msgstr "URL inválida."
+
+msgid "This URL is an RSS feed. Choose \"RSS / Atom feed\" or \"Detect automatically\"."
+msgstr "Esta URL é um feed RSS. Escolha \"Feed RSS / Atom\" ou \"Detectar automaticamente\"."
+
+msgid "Could not read the page."
+msgstr "Não foi possível ler a página."
+
+msgid "The WordPress REST API was not found on this site."
+msgstr "A API REST do WordPress não foi encontrada neste site."
+
+msgid "No RSS feed was found for this URL."
+msgstr "Nenhum feed RSS foi encontrado para esta URL."
+
+msgid "No posts were found on this page. Try the URL of the blog's post list."
+msgstr "Nenhum post foi encontrado nesta página. Tente a URL da lista de posts do blog."
+
+msgid "The WordPress REST API did not return the posts (HTTP %d)."
+msgstr "A API REST do WordPress não retornou os posts (HTTP %d)."
 
 msgid "Imports posts from RSS/Atom feeds, with AI rewriting and translation (OpenAI ChatGPT, Google Gemini and Anthropic Claude)."
 msgstr "Importa posts de feeds RSS/Atom, com reescrita e tradução por IA (OpenAI ChatGPT, Google Gemini e Anthropic Claude)."
@@ -182,6 +224,9 @@ msgstr "Configurações"
 msgid "Feed preview"
 msgstr "Prévia do feed"
 
+msgid "Looking for posts…"
+msgstr "Procurando posts…"
+
 msgid "Loading…"
 msgstr "Carregando…"
 
@@ -197,8 +242,11 @@ msgstr "O antigo plugin AutoBlog 4.x ainda está ativo. Desative-o: o AutoBlog 5
 msgid "You are not allowed to do this."
 msgstr "Você não tem permissão para fazer isso."
 
-msgid "Please enter a valid feed URL."
-msgstr "Informe uma URL de feed válida."
+msgid "Please enter a valid URL."
+msgstr "Informe uma URL válida."
+
+msgid "Feed saved, but no posts were found at this URL: %s"
+msgstr "Feed salvo, mas nenhum post foi encontrado nesta URL: %s"
 
 msgid "Feed saved."
 msgstr "Feed salvo."
@@ -217,6 +265,15 @@ msgstr "Parou no limite de %d posts por execução (Configurações). Execute de
 
 msgid "Settings saved."
 msgstr "Configurações salvas."
+
+msgid "RSS feed found: %s"
+msgstr "Feed RSS encontrado: %s"
+
+msgid "WordPress site: the posts will be read from its REST API (%s), with full content and featured images."
+msgstr "Site WordPress: os posts serão lidos pela API REST (%s), com conteúdo completo e imagens destacadas."
+
+msgid "No feed found: the article links on this page (%s) will be read and each article downloaded."
+msgstr "Nenhum feed encontrado: os links de artigos desta página (%s) serão lidos e cada artigo será baixado."
 
 msgid "Manual only (paused)"
 msgstr "Somente manual (pausado)"
@@ -251,17 +308,32 @@ msgstr "Origem"
 msgid "Name"
 msgstr "Nome"
 
-msgid "Feed URL"
-msgstr "URL do feed"
+msgid "Filled in from the site name if left empty"
+msgstr "Preenchido com o nome do site se ficar vazio"
 
-msgid "RSS or Atom feed address."
-msgstr "Endereço do feed RSS ou Atom."
+msgid "Feed or site URL"
+msgstr "URL do feed ou do site"
+
+msgid "Paste the address of an RSS feed, or simply of the blog (home page, post list or category page). AutoBlog finds the hidden feed, uses the WordPress API when the site runs WordPress, or reads the article links of the page."
+msgstr "Cole o endereço de um feed RSS ou simplesmente do blog (página inicial, lista de posts ou página de categoria). O AutoBlog encontra o feed escondido, usa a API do WordPress quando o site é WordPress, ou lê os links dos artigos da página."
+
+msgid "How to read the posts"
+msgstr "Como ler os posts"
+
+msgid "Find posts"
+msgstr "Encontrar posts"
+
+msgid "In use: %1$s — %2$s"
+msgstr "Em uso: %1$s — %2$s"
 
 msgid "Full article"
 msgstr "Artigo completo"
 
 msgid "Fetch the full article from the original page when the feed only has a summary"
 msgstr "Buscar o artigo completo na página original quando o feed só tem um resumo"
+
+msgid "Not needed for WordPress sites and blog pages: they always bring the full article."
+msgstr "Não é necessário para sites WordPress e páginas de blog: eles sempre trazem o artigo completo."
 
 msgid "SSL"
 msgstr "SSL"
@@ -628,6 +700,9 @@ msgstr "Status"
 
 msgid "Already imported"
 msgstr "Já importado"
+
+msgid "New (filters are checked on import)"
+msgstr "Novo (os filtros são verificados na importação)"
 
 msgid "Filtered out"
 msgstr "Filtrado"

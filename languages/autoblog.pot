@@ -2,10 +2,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AutoBlog\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
-msgid "The original page returned HTTP %d."
+msgid "Could not find the article text on the original page."
 msgstr ""
 
-msgid "Could not find the article text on the original page."
+msgid "The page returned HTTP %d."
 msgstr ""
 
 msgid "Automatic (media tags, enclosure, og:image, first image)"
@@ -90,6 +90,48 @@ msgid "Feed processed, nothing new"
 msgstr ""
 
 msgid "Every 5 minutes (AutoBlog)"
+msgstr ""
+
+msgid "Detect automatically"
+msgstr ""
+
+msgid "RSS / Atom feed"
+msgstr ""
+
+msgid "WordPress site (REST API)"
+msgstr ""
+
+msgid "Blog page (read the article links)"
+msgstr ""
+
+msgid "RSS"
+msgstr ""
+
+msgid "WordPress API"
+msgstr ""
+
+msgid "Page"
+msgstr ""
+
+msgid "Invalid URL."
+msgstr ""
+
+msgid "This URL is an RSS feed. Choose \"RSS / Atom feed\" or \"Detect automatically\"."
+msgstr ""
+
+msgid "Could not read the page."
+msgstr ""
+
+msgid "The WordPress REST API was not found on this site."
+msgstr ""
+
+msgid "No RSS feed was found for this URL."
+msgstr ""
+
+msgid "No posts were found on this page. Try the URL of the blog's post list."
+msgstr ""
+
+msgid "The WordPress REST API did not return the posts (HTTP %d)."
 msgstr ""
 
 msgid "Imports posts from RSS/Atom feeds, with AI rewriting and translation (OpenAI ChatGPT, Google Gemini and Anthropic Claude)."
@@ -182,6 +224,9 @@ msgstr ""
 msgid "Feed preview"
 msgstr ""
 
+msgid "Looking for posts…"
+msgstr ""
+
 msgid "Loading…"
 msgstr ""
 
@@ -197,7 +242,10 @@ msgstr ""
 msgid "You are not allowed to do this."
 msgstr ""
 
-msgid "Please enter a valid feed URL."
+msgid "Please enter a valid URL."
+msgstr ""
+
+msgid "Feed saved, but no posts were found at this URL: %s"
 msgstr ""
 
 msgid "Feed saved."
@@ -216,6 +264,15 @@ msgid "Stopped at the limit of %d posts per run (Settings). Run again to continu
 msgstr ""
 
 msgid "Settings saved."
+msgstr ""
+
+msgid "RSS feed found: %s"
+msgstr ""
+
+msgid "WordPress site: the posts will be read from its REST API (%s), with full content and featured images."
+msgstr ""
+
+msgid "No feed found: the article links on this page (%s) will be read and each article downloaded."
 msgstr ""
 
 msgid "Manual only (paused)"
@@ -251,16 +308,31 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-msgid "Feed URL"
+msgid "Filled in from the site name if left empty"
 msgstr ""
 
-msgid "RSS or Atom feed address."
+msgid "Feed or site URL"
+msgstr ""
+
+msgid "Paste the address of an RSS feed, or simply of the blog (home page, post list or category page). AutoBlog finds the hidden feed, uses the WordPress API when the site runs WordPress, or reads the article links of the page."
+msgstr ""
+
+msgid "How to read the posts"
+msgstr ""
+
+msgid "Find posts"
+msgstr ""
+
+msgid "In use: %1$s — %2$s"
 msgstr ""
 
 msgid "Full article"
 msgstr ""
 
 msgid "Fetch the full article from the original page when the feed only has a summary"
+msgstr ""
+
+msgid "Not needed for WordPress sites and blog pages: they always bring the full article."
 msgstr ""
 
 msgid "SSL"
@@ -627,6 +699,9 @@ msgid "Status"
 msgstr ""
 
 msgid "Already imported"
+msgstr ""
+
+msgid "New (filters are checked on import)"
 msgstr ""
 
 msgid "Filtered out"

@@ -27,12 +27,32 @@ class ContentExtractor {
 	 * @return array|WP_Error content (HTML), image (og:image URL).
 	 */
 	public static function fetch( $url ) {
+		$page = self::request( $url );
+		if ( is_wp_error( $page ) ) {
+			return $page;
+		}
+
+		$result = self::extract( $page['body'], $page['url'] );
+		if ( '' === $result['content'] ) {
+			return new WP_Error( 'autoblog_fullcontent_empty', __( 'Could not find the article text on the original page.', 'autoblog' ) );
+		}
+		return $result;
+	}
+
+	/**
+	 * Downloads a page.
+	 *
+	 * @param string $url URL.
+	 * @return array|WP_Error body, url (after redirects), type (content type), link (Link header).
+	 */
+	public static function request( $url ) {
 		$response = wp_safe_remote_get(
 			$url,
 			array(
 				'timeout'     => 20,
 				'redirection' => 5,
-				'user-agent'  => 'Mozilla/5.0 (compatible; AutoBlog/' . AUTOBLOG_VERSION . '; +' . home_url( '/' ) . ')',
+				'user-agent'  => apply_filters( 'autoblog_user_agent', 'Mozilla/5.0 (compatible; AutoBlog/' . AUTOBLOG_VERSION . '; +' . home_url( '/' ) . ')' ),
+				'headers'     => array( 'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' ),
 			)
 		);
 		if ( is_wp_error( $response ) ) {
@@ -41,14 +61,42 @@ class ContentExtractor {
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		if ( $code < 200 || $code >= 300 ) {
 			/* translators: %d: HTTP status */
-			return new WP_Error( 'autoblog_fullcontent_http', sprintf( __( 'The original page returned HTTP %d.', 'autoblog' ), $code ) );
+			return new WP_Error( 'autoblog_fullcontent_http', sprintf( __( 'The page returned HTTP %d.', 'autoblog' ), $code ) );
 		}
 
-		$result = self::extract( wp_remote_retrieve_body( $response ), $url );
-		if ( '' === $result['content'] ) {
-			return new WP_Error( 'autoblog_fullcontent_empty', __( 'Could not find the article text on the original page.', 'autoblog' ) );
+		$final = $url;
+		if ( isset( $response['http_response'] ) && is_object( $response['http_response'] ) && method_exists( $response['http_response'], 'get_response_object' ) ) {
+			$object = $response['http_response']->get_response_object();
+			if ( ! empty( $object->url ) ) {
+				$final = $object->url;
+			}
 		}
-		return $result;
+
+		$link = wp_remote_retrieve_header( $response, 'link' );
+		return array(
+			'body' => (string) wp_remote_retrieve_body( $response ),
+			'url'  => $final,
+			'type' => strtolower( (string) wp_remote_retrieve_header( $response, 'content-type' ) ),
+			'link' => is_array( $link ) ? implode( ', ', $link ) : (string) $link,
+		);
+	}
+
+	/**
+	 * Parses HTML into a DOMXPath.
+	 *
+	 * @param string $html HTML.
+	 * @return DOMXPath|null
+	 */
+	public static function xpath( $html ) {
+		if ( '' === trim( (string) $html ) || ! class_exists( 'DOMDocument' ) ) {
+			return null;
+		}
+		$dom      = new DOMDocument();
+		$previous = libxml_use_internal_errors( true );
+		$dom->loadHTML( '<?xml encoding="UTF-8">' . $html, LIBXML_NOWARNING | LIBXML_NOERROR );
+		libxml_clear_errors();
+		libxml_use_internal_errors( $previous );
+		return new DOMXPath( $dom );
 	}
 
 	/**
@@ -62,23 +110,18 @@ class ContentExtractor {
 		$result = array(
 			'content' => '',
 			'image'   => '',
+			'title'   => '',
+			'date'    => 0,
+			'author'  => '',
+			'tags'    => array(),
 		);
-		if ( '' === trim( (string) $html ) || ! class_exists( 'DOMDocument' ) ) {
+		$xpath  = self::xpath( $html );
+		if ( ! $xpath ) {
 			return $result;
 		}
+		$dom = $xpath->document;
 
-		$dom      = new DOMDocument();
-		$previous = libxml_use_internal_errors( true );
-		$dom->loadHTML( '<?xml encoding="UTF-8">' . $html, LIBXML_NOWARNING | LIBXML_NOERROR );
-		libxml_clear_errors();
-		libxml_use_internal_errors( $previous );
-		$xpath = new DOMXPath( $dom );
-
-		// og:image for the featured image.
-		$og = $xpath->query( '//meta[@property="og:image" or @name="og:image" or @name="twitter:image"]/@content' );
-		if ( $og && $og->length ) {
-			$result['image'] = self::absolute( trim( $og->item( 0 )->nodeValue ), $base_url );
-		}
+		$result = array_merge( $result, self::metadata( $xpath, $base_url ) );
 
 		// Remove noise.
 		$noise = '//script|//style|//noscript|//nav|//header|//footer|//aside|//form|//button|//svg|//iframe[not(contains(@src,"youtube") or contains(@src,"vimeo"))]'
@@ -143,6 +186,11 @@ class ContentExtractor {
 			return $result;
 		}
 
+		// The title is stored separately: drop the article's h1.
+		foreach ( iterator_to_array( $xpath->query( './/h1', $best ) ) as $h1 ) {
+			$h1->parentNode->removeChild( $h1 );
+		}
+
 		// Absolute URLs for images and links; lazy-loaded images.
 		foreach ( $xpath->query( './/img', $best ) as $img ) {
 			foreach ( array( 'data-src', 'data-lazy-src', 'data-original' ) as $attr ) {
@@ -167,6 +215,91 @@ class ContentExtractor {
 		$html              = preg_replace( '/\n{3,}/', "\n\n", $html );
 		$result['content'] = trim( $html );
 		return $result;
+	}
+
+	/**
+	 * Title, date, author, image and tags from meta tags and JSON-LD.
+	 *
+	 * @param DOMXPath $xpath    Document.
+	 * @param string   $base_url Page URL.
+	 * @return array
+	 */
+	public static function metadata( $xpath, $base_url = '' ) {
+		$meta  = static function ( $query ) use ( $xpath ) {
+			$nodes = $xpath->query( $query );
+			return $nodes && $nodes->length ? trim( $nodes->item( 0 )->nodeValue ) : '';
+		};
+		$data  = array(
+			'title'  => '',
+			'date'   => 0,
+			'author' => '',
+			'image'  => '',
+			'tags'   => array(),
+		);
+
+		// JSON-LD (Article / BlogPosting / NewsArticle).
+		foreach ( $xpath->query( '//script[@type="application/ld+json"]' ) as $script ) {
+			$json = json_decode( trim( $script->textContent ), true );
+			if ( ! is_array( $json ) ) {
+				continue;
+			}
+			$nodes = isset( $json['@graph'] ) ? (array) $json['@graph'] : ( isset( $json[0] ) ? $json : array( $json ) );
+			foreach ( $nodes as $node ) {
+				$type = isset( $node['@type'] ) ? implode( ' ', (array) $node['@type'] ) : '';
+				if ( ! preg_match( '/Article|BlogPosting|Posting/i', $type ) ) {
+					continue;
+				}
+				if ( ! $data['title'] && ! empty( $node['headline'] ) && is_string( $node['headline'] ) ) {
+					$data['title'] = $node['headline'];
+				}
+				if ( ! $data['date'] && ! empty( $node['datePublished'] ) && is_string( $node['datePublished'] ) ) {
+					$data['date'] = (int) strtotime( $node['datePublished'] );
+				}
+				if ( ! $data['author'] && ! empty( $node['author'] ) ) {
+					$author         = isset( $node['author'][0] ) ? $node['author'][0] : $node['author'];
+					$data['author'] = is_array( $author ) ? ( isset( $author['name'] ) && is_string( $author['name'] ) ? $author['name'] : '' ) : (string) $author;
+				}
+				if ( ! $data['image'] && ! empty( $node['image'] ) ) {
+					$image         = isset( $node['image'][0] ) ? $node['image'][0] : $node['image'];
+					$data['image'] = is_array( $image ) ? ( isset( $image['url'] ) && is_string( $image['url'] ) ? $image['url'] : '' ) : (string) $image;
+				}
+				if ( ! $data['tags'] && ! empty( $node['keywords'] ) ) {
+					$keywords     = is_array( $node['keywords'] ) ? $node['keywords'] : explode( ',', (string) $node['keywords'] );
+					$data['tags'] = array_values( array_filter( array_map( 'trim', array_filter( $keywords, 'is_string' ) ) ) );
+				}
+			}
+		}
+
+		if ( ! $data['title'] ) {
+			$data['title'] = $meta( '//meta[@property="og:title"]/@content' );
+		}
+		if ( ! $data['title'] ) {
+			$data['title'] = $meta( '//h1' );
+		}
+		if ( ! $data['title'] ) {
+			$data['title'] = $meta( '//title' );
+		}
+		if ( ! $data['date'] ) {
+			$date = $meta( '//meta[@property="article:published_time" or @name="date" or @itemprop="datePublished"]/@content' );
+			$date = $date ? $date : $meta( '//time[@datetime]/@datetime' );
+			$data['date'] = $date ? (int) strtotime( $date ) : 0;
+		}
+		if ( ! $data['author'] ) {
+			$data['author'] = $meta( '//meta[@name="author"]/@content' );
+		}
+		if ( ! $data['image'] ) {
+			$data['image'] = $meta( '//meta[@property="og:image" or @name="og:image" or @name="twitter:image"]/@content' );
+		}
+		if ( ! $data['tags'] ) {
+			foreach ( $xpath->query( '//meta[@property="article:tag"]/@content' ) as $tag ) {
+				$data['tags'][] = trim( $tag->nodeValue );
+			}
+		}
+
+		$data['title'] = trim( html_entity_decode( wp_strip_all_tags( $data['title'] ), ENT_QUOTES, 'UTF-8' ) );
+		$data['image'] = $data['image'] ? self::absolute( $data['image'], $base_url ) : '';
+		$data['tags']  = array_values( array_unique( array_filter( $data['tags'] ) ) );
+		return $data;
 	}
 
 	/**

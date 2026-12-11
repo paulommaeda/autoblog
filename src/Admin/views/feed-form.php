@@ -51,19 +51,41 @@ $autoblog_languages = array( 'Português (Brasil)', 'Português (Portugal)', 'En
 			<table class="form-table" role="presentation">
 				<tr>
 					<th scope="row"><label for="ab-title"><?php esc_html_e( 'Name', 'autoblog' ); ?></label></th>
-					<td><input type="text" id="ab-title" class="regular-text" name="<?php echo esc_attr( $autoblog_name( 'title' ) ); ?>" value="<?php echo esc_attr( $meta['title'] ); ?>" required></td>
+					<td><input type="text" id="ab-title" class="regular-text" name="<?php echo esc_attr( $autoblog_name( 'title' ) ); ?>" value="<?php echo esc_attr( $meta['title'] ); ?>" placeholder="<?php esc_attr_e( 'Filled in from the site name if left empty', 'autoblog' ); ?>"></td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="ab-url"><?php esc_html_e( 'Feed URL', 'autoblog' ); ?></label></th>
+					<th scope="row"><label for="ab-url"><?php esc_html_e( 'Feed or site URL', 'autoblog' ); ?></label></th>
 					<td>
-						<input type="url" id="ab-url" class="large-text" name="<?php echo esc_attr( $autoblog_name( 'url' ) ); ?>" value="<?php echo esc_attr( $meta['url'] ); ?>" placeholder="https://example.com/feed/" required>
-						<p class="description"><?php esc_html_e( 'RSS or Atom feed address.', 'autoblog' ); ?></p>
+						<input type="url" id="ab-url" class="large-text" name="<?php echo esc_attr( $autoblog_name( 'url' ) ); ?>" value="<?php echo esc_attr( $meta['url'] ); ?>" placeholder="https://example.com/blog/" required>
+						<p class="description"><?php esc_html_e( 'Paste the address of an RSS feed, or simply of the blog (home page, post list or category page). AutoBlog finds the hidden feed, uses the WordPress API when the site runs WordPress, or reads the article links of the page.', 'autoblog' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="ab-source-type"><?php esc_html_e( 'How to read the posts', 'autoblog' ); ?></label></th>
+					<td>
+						<select id="ab-source-type" name="<?php echo esc_attr( $autoblog_name( 'source_type' ) ); ?>">
+							<?php foreach ( \AutoBlog\Sources::types() as $autoblog_type => $autoblog_label ) : ?>
+								<option value="<?php echo esc_attr( $autoblog_type ); ?>" <?php selected( $meta['source_type'], $autoblog_type ); ?>><?php echo esc_html( $autoblog_label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<button type="button" class="button autoblog-detect"><?php esc_html_e( 'Find posts', 'autoblog' ); ?></button>
+						<div class="autoblog-detect-result">
+							<?php if ( ! empty( $meta['source_resolved'] ) && is_array( $meta['source_resolved'] ) ) : ?>
+								<p class="description">
+									<?php
+									/* translators: 1: source type, 2: URL */
+									echo esc_html( sprintf( __( 'In use: %1$s — %2$s', 'autoblog' ), \AutoBlog\Sources::label( $meta['source_resolved'] ), $meta['source_resolved']['url'] ) );
+									?>
+								</p>
+							<?php endif; ?>
+						</div>
 					</td>
 				</tr>
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Full article', 'autoblog' ); ?></th>
 					<td>
 						<label><input type="checkbox" name="<?php echo esc_attr( $autoblog_name( 'fullcontent' ) ); ?>" value="1" <?php checked( $meta['fullcontent'] ); ?>> <?php esc_html_e( 'Fetch the full article from the original page when the feed only has a summary', 'autoblog' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Not needed for WordPress sites and blog pages: they always bring the full article.', 'autoblog' ); ?></p>
 					</td>
 				</tr>
 				<tr>

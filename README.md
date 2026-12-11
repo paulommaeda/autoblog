@@ -1,12 +1,13 @@
 # AutoBlog 5
 
-Plugin WordPress que importa posts automaticamente de feeds RSS/Atom e, se você quiser, **reescreve e/ou traduz** cada artigo com IA: **OpenAI (ChatGPT)**, **Anthropic (Claude)** ou **Google Gemini**.
+Plugin WordPress que importa posts automaticamente de feeds RSS/Atom **ou de qualquer blog, mesmo sem RSS** e, se você quiser, **reescreve e/ou traduz** cada artigo com IA: **OpenAI (ChatGPT)**, **Anthropic (Claude)** ou **Google Gemini**.
 
 É a continuação do antigo AutoBlog 4.x da WPMU DEV (descontinuado, GPL), reescrito do zero para WordPress e PHP atuais. Os feeds criados na versão antiga continuam funcionando.
 
 ## Recursos
 
 - **Feeds RSS/Atom** com agendamento (de 15 min a 1 dia), período ativo e limite de itens.
+- **Blogs sem RSS**: cole a URL do site e o AutoBlog descobre como ler os posts (veja [Importar de um blog sem RSS](#importar-de-um-blog-sem-rss)).
 - **IA por feed**: reescrever no mesmo idioma, traduzir fielmente ou reescrever + traduzir para qualquer idioma.
   - Gera novo título, resumo/meta descrição e tags.
   - Campo de instruções extras (tom, público, tamanho dos parágrafos etc.).
@@ -28,7 +29,7 @@ Plugin WordPress que importa posts automaticamente de feeds RSS/Atom e, se você
 2. No WordPress: **Plugins → Adicionar novo → Enviar plugin**, escolha o zip e ative.
 3. Se o AutoBlog 4.x antigo estiver instalado, **desative-o** (o novo usa os mesmos feeds; com os dois ativos os posts seriam importados em dobro).
 4. Vá em **AutoBlog → Configurações**, cole a chave de API do provedor que quiser usar e clique em **Testar chave e listar modelos**.
-5. Em **AutoBlog → Adicionar feed**, informe a URL do feed, escolha o modo de IA e salve. Use **Prévia / testar IA** para ver o resultado antes.
+5. Em **AutoBlog → Adicionar feed**, cole a URL do feed ou do blog, clique em **Encontrar posts**, escolha o modo de IA e salve. Use **Prévia / testar IA** para ver o resultado antes.
 
 ### Chaves de API
 
@@ -51,6 +52,23 @@ define( 'AUTOBLOG_GEMINI_API_KEY', '...' );
 ### Custos
 
 Cada post processado é uma chamada paga à API do provedor. Para controlar gastos, ajuste **Posts por execução** e **Tamanho máximo do artigo** nas Configurações e o intervalo de verificação de cada feed.
+
+## Importar de um blog sem RSS
+
+No campo **URL do feed ou do site** você pode colar simplesmente o endereço do blog: a página inicial, a lista de posts (`/blog/`) ou uma categoria. Com **Como ler os posts** em *Detectar automaticamente*, o AutoBlog tenta, nesta ordem:
+
+1. **A URL já é um feed** RSS/Atom.
+2. **Feed da seção colada**: se você colou uma categoria e ela tem feed próprio, ele é usado (assim só vêm os posts daquela categoria).
+3. **API REST do WordPress** (página inicial de sites WordPress): traz o conteúdo completo, a imagem destacada, o autor, as categorias e as tags.
+4. **Feed escondido**: o anunciado no código da página ou em endereços comuns (`/feed/`, `/rss.xml`, `/atom.xml`, `/index.xml`...).
+5. **Leitura da página**: o plugin encontra os links dos artigos (ignora menu, cabeçalho, rodapé, barra lateral, paginação e páginas de categoria/tag/autor) e, para cada artigo novo, baixa a página e extrai título, texto, data, autor, imagem e tags (meta tags `og:`/`article:` e JSON-LD).
+
+Clique em **Encontrar posts** para ver o que foi detectado e os primeiros títulos antes de salvar. Se o site mudar e a fonte parar de funcionar, a detecção roda de novo sozinha.
+
+Dicas:
+- Se a leitura da página pegar links errados (ou nenhum), cole a URL da **lista de posts** do blog, não da página inicial institucional.
+- Sites montados só com JavaScript (a página chega vazia sem o navegador executar scripts) e sites que bloqueiam robôs não funcionam na leitura da página.
+- Respeite os direitos autorais: prefira reescrever com IA, manter o link para a fonte e a URL canônica, ou importar apenas de sites que permitem a reprodução.
 
 ## Cron
 
@@ -85,6 +103,8 @@ O GitHub Actions (`.github/workflows/release.yml`) valida a versão, gera o `aut
 ## Para desenvolvedores
 
 Ganchos mantidos da versão 4.x: `autoblog_pre_post_insert`, `autoblog_pre_post_update`, `autoblog_post_post_insert`, `autoblog_post_post_update`, `autoblog_post_content_before_import`, `autoblog_feed_details`, `autoblog_update_duplicates`, `autoblog_terms_assigned`, `autoblog_source_link`.
+
+Fontes: `autoblog_article_links` (ajustar a lista de links de artigos lidos de uma página), `autoblog_article_link_min_score` (rigor da detecção de links, padrão 4), `autoblog_user_agent`.
 
 Novos: `autoblog_ai_providers` (registrar outro provedor), `autoblog_ai_system_prompt`, `autoblog_ai_result`, `autoblog_openai_request`, `autoblog_anthropic_request`, `autoblog_gemini_request`, `autoblog_run_time_budget`.
 

@@ -80,18 +80,23 @@ $autoblog_feed_id = $feed['feed_id'];
 			<?php foreach ( $simplepie->get_items( 0, 20 ) as $autoblog_index => $autoblog_item ) : ?>
 				<?php
 				$autoblog_dup     = Importer::find_duplicate( $autoblog_item );
-				$autoblog_matches = Importer::matches_filters( $autoblog_item, $meta );
+				$autoblog_lazy    = $autoblog_item instanceof \AutoBlog\Source\Item && $autoblog_item->is_lazy();
+				$autoblog_matches = $autoblog_lazy ? null : Importer::matches_filters( $autoblog_item, $meta );
 				$autoblog_ai_url  = wp_nonce_url( admin_url( 'admin.php?page=autoblog-preview&feed=' . $autoblog_feed_id . '&ai_item=' . $autoblog_index ), 'autoblog_ai_preview_' . $autoblog_feed_id );
 				?>
 				<tr>
 					<td>
-						<strong><a href="<?php echo esc_url( $autoblog_item->get_permalink() ); ?>" target="_blank" rel="noopener"><?php echo esc_html( html_entity_decode( (string) $autoblog_item->get_title(), ENT_QUOTES, 'UTF-8' ) ); ?></a></strong>
-						<div class="description"><?php echo esc_html( wp_trim_words( wp_strip_all_tags( (string) $autoblog_item->get_content() ), 30 ) ); ?></div>
+						<strong><a href="<?php echo esc_url( $autoblog_item->get_permalink() ); ?>" target="_blank" rel="noopener"><?php echo esc_html( html_entity_decode( $autoblog_lazy ? $autoblog_item->get_list_title() : (string) $autoblog_item->get_title(), ENT_QUOTES, 'UTF-8' ) ); ?></a></strong>
+						<?php if ( ! $autoblog_lazy ) : ?>
+							<div class="description"><?php echo esc_html( wp_trim_words( wp_strip_all_tags( (string) $autoblog_item->get_content() ), 30 ) ); ?></div>
+						<?php endif; ?>
 					</td>
-					<td><?php echo esc_html( $autoblog_item->get_date( 'U' ) ? wp_date( get_option( 'date_format' ) . ' H:i', (int) $autoblog_item->get_date( 'U' ) ) : '—' ); ?></td>
+					<td><?php echo esc_html( ! $autoblog_lazy && $autoblog_item->get_date( 'U' ) ? wp_date( get_option( 'date_format' ) . ' H:i', (int) $autoblog_item->get_date( 'U' ) ) : '—' ); ?></td>
 					<td>
 						<?php if ( $autoblog_dup ) : ?>
 							<a href="<?php echo esc_url( get_edit_post_link( $autoblog_dup ) ); ?>"><?php esc_html_e( 'Already imported', 'autoblog' ); ?></a>
+						<?php elseif ( null === $autoblog_matches ) : ?>
+							<span class="autoblog-ok"><?php esc_html_e( 'New (filters are checked on import)', 'autoblog' ); ?></span>
 						<?php elseif ( ! $autoblog_matches ) : ?>
 							<span class="autoblog-muted"><?php esc_html_e( 'Filtered out', 'autoblog' ); ?></span>
 						<?php else : ?>

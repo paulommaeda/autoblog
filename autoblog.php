@@ -3,7 +3,7 @@
  * Plugin Name:       AutoBlog
  * Plugin URI:        https://github.com/paulommaeda/autoblog
  * Description:       Importa posts automaticamente de feeds RSS/Atom, com reescrita e tradução por IA (OpenAI ChatGPT, Google Gemini e Anthropic Claude). Sucessor moderno do AutoBlog da WPMU DEV.
- * Version:           5.0.0
+ * Version:           5.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Paulo Maeda
@@ -23,7 +23,7 @@ if ( defined( 'AUTOBLOG_VERSION' ) ) {
 	return;
 }
 
-define( 'AUTOBLOG_VERSION', '5.0.0' );
+define( 'AUTOBLOG_VERSION', '5.1.0' );
 define( 'AUTOBLOG_FILE', __FILE__ );
 define( 'AUTOBLOG_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AUTOBLOG_URL', plugin_dir_url( __FILE__ ) );

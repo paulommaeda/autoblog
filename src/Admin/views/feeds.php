@@ -79,6 +79,10 @@ $autoblog_cron_off  = defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON;
 				<tr>
 					<td class="column-primary">
 						<strong><a class="row-title" href="<?php echo esc_url( $autoblog_edit ); ?>"><?php echo esc_html( $autoblog_meta['title'] ? $autoblog_meta['title'] : __( '(no title)', 'autoblog' ) ); ?></a></strong>
+						<?php $autoblog_badge = \AutoBlog\Sources::label( $autoblog_meta['source_resolved'] ); ?>
+						<?php if ( $autoblog_badge ) : ?>
+							<span class="autoblog-source-badge"><?php echo esc_html( $autoblog_badge ); ?></span>
+						<?php endif; ?>
 						<div class="autoblog-url"><?php echo esc_html( $autoblog_meta['url'] ); ?></div>
 						<div class="row-actions">
 							<span><a href="<?php echo esc_url( $autoblog_edit ); ?>"><?php esc_html_e( 'Edit', 'autoblog' ); ?></a> | </span>

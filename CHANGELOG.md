@@ -1,5 +1,19 @@
 # Changelog
 
+## 5.1.0
+
+- **Importar de qualquer blog, mesmo sem RSS**: cole a URL do site (página inicial, lista de posts ou categoria) e o AutoBlog descobre sozinho como ler os posts:
+  1. a própria URL é um feed;
+  2. feed da seção colada (por exemplo, o feed de uma categoria);
+  3. **API REST do WordPress**, quando o site é WordPress (conteúdo completo, imagem destacada, autor, categorias e tags);
+  4. feed anunciado na página ou em endereços comuns (`/feed/`, `/rss.xml`, `/atom.xml`...);
+  5. **leitura da página**: encontra os links dos artigos (ignorando menu, rodapé, barra lateral e paginação) e extrai de cada artigo o título, o texto, a data, o autor, a imagem e as tags.
+- Campo "Como ler os posts" no feed (detectar automaticamente, RSS, WordPress ou página) e botão **Encontrar posts**, que mostra o que foi encontrado e os primeiros títulos.
+- O nome do feed é preenchido com o nome do site quando fica vazio.
+- Se a fonte parar de funcionar, ela é detectada de novo automaticamente.
+- Posts já importados são ignorados antes de qualquer download, e artigos recusados pelos filtros não são baixados de novo por uma semana.
+- Novos filtros para desenvolvedores: `autoblog_article_links`, `autoblog_article_link_min_score`, `autoblog_user_agent`.
+
 ## 5.0.0
 
 Reescrita completa do AutoBlog 4.1.1 (WPMU DEV), descontinuado.

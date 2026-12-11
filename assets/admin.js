@@ -54,4 +54,43 @@
 			$btn.prop( 'disabled', false );
 		} );
 	} );
+
+	// Find out how the posts of a URL will be read.
+	$( document ).on( 'click', '.autoblog-detect', function () {
+		var $btn = $( this );
+		var $out = $( '.autoblog-detect-result' );
+		var url = $.trim( $( '#ab-url' ).val() );
+		if ( ! url ) {
+			$( '#ab-url' ).trigger( 'focus' );
+			return;
+		}
+		$btn.prop( 'disabled', true );
+		$out.html( $( '<p class="description">' ).text( AutoBlogAdmin.i18n.detecting ) );
+
+		$.post( AutoBlogAdmin.ajaxUrl, {
+			action: 'autoblog_detect',
+			url: url,
+			type: $( '#ab-source-type' ).val(),
+			noverify: $( 'input[name="abtble[forcessl]"]' ).is( ':checked' ) ? '' : '1',
+			_ajax_nonce: AutoBlogAdmin.detect
+		} ).done( function ( res ) {
+			$out.empty();
+			if ( res && res.success ) {
+				var $list = $( '<ul class="autoblog-detect-items">' );
+				$.each( res.data.items, function ( i, title ) {
+					$list.append( $( '<li>' ).text( title ) );
+				} );
+				$out.append( $( '<p class="autoblog-detect-ok">' ).text( res.data.message ) ).append( $list );
+				if ( res.data.title && ! $.trim( $( '#ab-title' ).val() ) ) {
+					$( '#ab-title' ).val( res.data.title );
+				}
+			} else {
+				$out.append( $( '<p class="autoblog-detect-error">' ).text( res && res.data ? res.data : 'Error' ) );
+			}
+		} ).fail( function ( xhr ) {
+			$out.html( $( '<p class="autoblog-detect-error">' ).text( 'HTTP ' + xhr.status ) );
+		} ).always( function () {
+			$btn.prop( 'disabled', false );
+		} );
+	} );
 }( jQuery ) );

@@ -14,6 +14,7 @@ use AutoBlog\Importer;
 use AutoBlog\Logger;
 use AutoBlog\Scheduler;
 use AutoBlog\Settings;
+use AutoBlog\Sources;
 use AutoBlog\Updater;
 
 defined( 'ABSPATH' ) || exit;
@@ -38,6 +39,7 @@ class Admin {
 		add_action( 'admin_post_autoblog_duplicate_feed', array( $this, 'duplicate_feed' ) );
 		add_action( 'admin_post_autoblog_save_settings', array( $this, 'save_settings' ) );
 		add_action( 'wp_ajax_autoblog_models', array( $this, 'ajax_models' ) );
+		add_action( 'wp_ajax_autoblog_detect', array( $this, 'ajax_detect' ) );
 		add_action( 'pre_get_posts', array( $this, 'filter_posts_by_feed' ) );
 	}
 
@@ -90,7 +92,9 @@ class Admin {
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'autoblog_models' ),
+				'detect'  => wp_create_nonce( 'autoblog_detect' ),
 				'i18n'    => array(
+					'detecting' => __( 'Looking for posts…', 'autoblog' ),
 					'loading' => __( 'Loading…', 'autoblog' ),
 					'found'   => __( '%d models found. Pick one in the field.', 'autoblog' ),
 					'confirm' => __( 'Delete this feed? Imported posts are kept.', 'autoblog' ),
@@ -185,7 +189,7 @@ class Admin {
 			wp_die( esc_html__( 'Feed not found.', 'autoblog' ) );
 		}
 		$meta      = $feed['meta'];
-		$simplepie = Importer::fetch( $meta['url'], 'no' !== $meta['forcessl'] );
+		$simplepie = Sources::load( $meta, $feed_id );
 		$ai_item   = null;
 		$ai_result = null;
 
@@ -195,7 +199,7 @@ class Admin {
 			$ai_item = $simplepie->get_item( $index );
 			if ( $ai_item ) {
 				$content = (string) $ai_item->get_content();
-				if ( ! empty( $meta['fullcontent'] ) ) {
+				if ( ! empty( $meta['fullcontent'] ) && ! ( $ai_item instanceof \AutoBlog\Source\Item && $ai_item->is_page() ) ) {
 					$full = \AutoBlog\ContentExtractor::fetch( $ai_item->get_permalink() );
 					if ( ! is_wp_error( $full ) && strlen( wp_strip_all_tags( $full['content'] ) ) > strlen( wp_strip_all_tags( $content ) ) ) {
 						$content = $full['content'];
@@ -257,12 +261,37 @@ class Admin {
 
 		$meta = self::sanitize_feed( $input );
 		if ( ! Importer::valid_url( $meta['url'] ) ) {
-			self::flash( __( 'Please enter a valid feed URL.', 'autoblog' ), 'error' );
+			self::flash( __( 'Please enter a valid URL.', 'autoblog' ), 'error' );
 			wp_safe_redirect( wp_get_referer() );
 			exit;
 		}
 
+		// Find out how to read the posts, unless the URL and type did not change.
+		$old = $feed_id ? $feed['meta'] : null;
+		if ( $old && $old['url'] === $meta['url'] && $old['source_type'] === $meta['source_type'] && ! empty( $old['source_resolved'] ) ) {
+			$meta['source_resolved'] = $old['source_resolved'];
+			$detected                = $old['source_resolved'];
+		} else {
+			$detected = Sources::detect( $meta['url'], $meta['source_type'], 'no' !== $meta['forcessl'] );
+			if ( ! is_wp_error( $detected ) ) {
+				$meta['source_resolved'] = $detected;
+			}
+		}
+		if ( ! is_wp_error( $detected ) && '' === $meta['title'] && ! empty( $detected['title'] ) ) {
+			$meta['title'] = sanitize_text_field( $detected['title'] );
+		}
+
+		if ( $old && $old != $meta ) { // phpcs:ignore Universal.Operators.StrictComparisons -- filters may have changed.
+			delete_transient( 'autoblog_rejected_' . $feed_id );
+		}
 		$feed_id = Feeds::save( $meta, $feed_id );
+
+		if ( is_wp_error( $detected ) ) {
+			/* translators: %s: error message */
+			self::flash( sprintf( __( 'Feed saved, but no posts were found at this URL: %s', 'autoblog' ), $detected->get_error_message() ), 'error' );
+			wp_safe_redirect( admin_url( 'admin.php?page=autoblog-feed&feed=' . $feed_id ) );
+			exit;
+		}
 
 		if ( isset( $_POST['save_and_run'] ) ) {
 			wp_safe_redirect( wp_nonce_url( admin_url( 'admin-post.php?action=autoblog_run_feed&feed=' . $feed_id ), 'autoblog_run_feed_' . $feed_id ) );
@@ -315,6 +344,7 @@ class Admin {
 		return array(
 			'title'              => sanitize_text_field( $get( 'title' ) ),
 			'url'                => esc_url_raw( trim( (string) $get( 'url' ) ) ),
+			'source_type'        => $choice( 'source_type', array_keys( Sources::types() ) ),
 			'forcessl'           => empty( $in['forcessl'] ) ? 'no' : 'yes',
 			'fullcontent'        => $bool( 'fullcontent' ),
 			'posttype'           => in_array( $get( 'posttype' ), $post_types, true ) ? $get( 'posttype' ) : 'post',
@@ -492,6 +522,51 @@ class Admin {
 			wp_send_json_error( $models->get_error_message() );
 		}
 		wp_send_json_success( $models );
+	}
+
+	/**
+	 * AJAX: finds out how to read the posts of a URL and lists a few of them.
+	 */
+	public function ajax_detect() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_send_json_error( __( 'You are not allowed to do this.', 'autoblog' ), 403 );
+		}
+		check_ajax_referer( 'autoblog_detect' );
+		$url    = isset( $_POST['url'] ) ? esc_url_raw( trim( wp_unslash( $_POST['url'] ) ) ) : ''; // phpcs:ignore WordPress.Security.ValidationSanitization.InputNotSanitized
+		$type   = isset( $_POST['type'] ) ? sanitize_key( $_POST['type'] ) : 'auto';
+		$type   = array_key_exists( $type, Sources::types() ) ? $type : 'auto';
+		$verify = empty( $_POST['noverify'] );
+
+		$source = Sources::detect( $url, $type, $verify );
+		if ( is_wp_error( $source ) ) {
+			wp_send_json_error( $source->get_error_message() );
+		}
+		$items = Sources::load_source( $source, 5, $verify );
+		if ( is_wp_error( $items ) ) {
+			wp_send_json_error( $items->get_error_message() );
+		}
+
+		$titles = array();
+		foreach ( $items->get_items( 0, 5 ) as $item ) {
+			$title    = $item instanceof \AutoBlog\Source\Item ? $item->get_list_title() : (string) $item->get_title();
+			$titles[] = wp_strip_all_tags( html_entity_decode( $title ? $title : (string) $item->get_permalink(), ENT_QUOTES, 'UTF-8' ) );
+		}
+		$messages = array(
+			/* translators: %s: feed URL */
+			'rss'       => __( 'RSS feed found: %s', 'autoblog' ),
+			/* translators: %s: API URL */
+			'wordpress' => __( 'WordPress site: the posts will be read from its REST API (%s), with full content and featured images.', 'autoblog' ),
+			/* translators: %s: page URL */
+			'scrape'    => __( 'No feed found: the article links on this page (%s) will be read and each article downloaded.', 'autoblog' ),
+		);
+		wp_send_json_success(
+			array(
+				'type'    => $source['type'],
+				'title'   => isset( $source['title'] ) ? $source['title'] : '',
+				'message' => sprintf( $messages[ $source['type'] ], $source['url'] ),
+				'items'   => $titles,
+			)
+		);
 	}
 
 	/**
