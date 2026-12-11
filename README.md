@@ -77,9 +77,10 @@ O plugin consulta as releases deste repositório. Quando uma nova versão é pub
 
 1. Altere a versão em `autoblog.php` (cabeçalho `Version:` e a constante `AUTOBLOG_VERSION`).
 2. Adicione a seção da versão no `CHANGELOG.md` (`## 5.0.1`).
-3. Faça commit e crie a tag: `git tag v5.0.1 && git push origin main --tags`.
+3. Faça commit e envie para o `main`.
+4. Publique a release: no GitHub, **Releases → Draft a new release**, crie a tag `v5.0.1` e clique em **Publish release** (ou, no seu computador, `git tag v5.0.1 && git push origin v5.0.1`).
 
-O GitHub Actions (`.github/workflows/release.yml`) valida a versão, gera o `autoblog.zip` e publica a release.
+O GitHub Actions (`.github/workflows/release.yml`) valida a versão, gera o `autoblog.zip` e anexa à release. Os sites recebem a atualização em até 6 horas (ou na hora, com **Verificar atualizações**).
 
 ## Para desenvolvedores
 
