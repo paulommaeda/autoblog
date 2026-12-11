@@ -198,6 +198,30 @@ $autoblog_has_update = $release && version_compare( $release['version'], AUTOBLO
 					</td>
 				</tr>
 				<tr>
+					<th scope="row"><?php esc_html_e( 'Automatic publishing', 'autoblog' ); ?></th>
+					<td>
+						<?php foreach ( \AutoBlog\Social\Social::labels() as $autoblog_network => $autoblog_label ) : ?>
+							<p><label><input type="checkbox" name="autoblog[social_auto_<?php echo esc_attr( $autoblog_network ); ?>]" value="1" <?php checked( $settings[ 'social_auto_' . $autoblog_network ] ); ?>>
+							<?php
+							/* translators: %s: network */
+							echo esc_html( sprintf( __( 'Publish on %s every post published on the site', 'autoblog' ), $autoblog_label ) );
+							?>
+							</label></p>
+						<?php endforeach; ?>
+						<p><?php esc_html_e( 'Post types:', 'autoblog' ); ?>
+							<?php foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $autoblog_type ) : ?>
+								<?php
+								if ( 'attachment' === $autoblog_type->name ) {
+									continue;
+								}
+								?>
+								<label style="margin-right:12px"><input type="checkbox" name="autoblog[social_post_types][]" value="<?php echo esc_attr( $autoblog_type->name ); ?>" <?php checked( in_array( $autoblog_type->name, (array) $settings['social_post_types'], true ) ); ?>> <?php echo esc_html( $autoblog_type->labels->name ); ?></label>
+							<?php endforeach; ?>
+						</p>
+						<p class="description"><?php esc_html_e( 'Imported or written by hand, now or scheduled: when a post is published on the site, its summary and images are created and it goes to the networks a few seconds later, one at a time. Posts that were already published are not sent. To leave a post out, check "Do not publish this post on the networks" in its editor.', 'autoblog' ); ?></p>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row"><?php esc_html_e( 'Facebook post', 'autoblog' ); ?></th>
 					<td>
 						<select name="autoblog[facebook_mode]">

@@ -878,6 +878,18 @@ msgstr "ID da conta do Instagram"
 msgid "Filled in by \"Connect\". Instagram needs a professional (business or creator) account linked to the Facebook Page."
 msgstr "Preenchidos pelo botão \"Conectar\". O Instagram precisa ser uma conta profissional (empresa ou criador) vinculada à Página do Facebook."
 
+msgid "Automatic publishing"
+msgstr "Publicação automática"
+
+msgid "Publish on %s every post published on the site"
+msgstr "Publicar no %s todo post publicado no site"
+
+msgid "Post types:"
+msgstr "Tipos de post:"
+
+msgid "Imported or written by hand, now or scheduled: when a post is published on the site, its summary and images are created and it goes to the networks a few seconds later, one at a time. Posts that were already published are not sent. To leave a post out, check \"Do not publish this post on the networks\" in its editor."
+msgstr "Importado ou escrito à mão, publicado na hora ou agendado: quando um post é publicado no site, o resumo e as imagens são criados e ele vai para as redes alguns segundos depois, um de cada vez. Posts que já estavam publicados não são enviados. Para deixar um post de fora, marque \"Não publicar este post nas redes\" no editor dele."
+
 msgid "Facebook post"
 msgstr "Post no Facebook"
 
@@ -967,6 +979,15 @@ msgstr "Na fila para publicar"
 
 msgid "Error"
 msgstr "Erro"
+
+msgid "Do not publish this post on the networks"
+msgstr "Não publicar este post nas redes"
+
+msgid "In the queue: the summary and the images are being created and the post will be published on the networks in a moment."
+msgstr "Na fila: o resumo e as imagens estão sendo criados e o post será publicado nas redes em instantes."
+
+msgid "This post will be published automatically on %s when you publish it."
+msgstr "Este post será publicado automaticamente no %s quando você publicá-lo."
 
 msgid "Create a Facebook and an Instagram version of this post: a short summary with hashtags and the featured image adapted to each network."
 msgstr "Crie uma versão deste post para o Facebook e outra para o Instagram: um resumo curto com hashtags e a imagem destacada adaptada a cada rede."

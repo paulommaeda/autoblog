@@ -82,6 +82,8 @@ Ative em cada feed, na seção **Redes sociais**. A cada post importado, o AutoB
 
 Tudo aparece na caixa **Facebook e Instagram** do editor do post, onde dá para editar os textos, baixar as imagens, gerar de novo ou publicar na hora. A caixa também funciona em posts escritos à mão.
 
+Para mandar **todo post publicado no site** (importado ou escrito à mão, na hora ou agendado), marque em **Configurações → Facebook e Instagram → Publicação automática** as redes e os tipos de post. Para deixar um post específico de fora, marque **Não publicar este post nas redes** no editor dele. Posts que já estavam publicados antes não são enviados, e editar um post publicado não publica de novo.
+
 A publicação entra na mesma fila de **um post por vez** das importações. Posts em rascunho ou agendados só vão para as redes quando forem publicados no site.
 
 ### Conectar a Página do Facebook e o Instagram

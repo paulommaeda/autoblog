@@ -878,6 +878,18 @@ msgstr ""
 msgid "Filled in by \"Connect\". Instagram needs a professional (business or creator) account linked to the Facebook Page."
 msgstr ""
 
+msgid "Automatic publishing"
+msgstr ""
+
+msgid "Publish on %s every post published on the site"
+msgstr ""
+
+msgid "Post types:"
+msgstr ""
+
+msgid "Imported or written by hand, now or scheduled: when a post is published on the site, its summary and images are created and it goes to the networks a few seconds later, one at a time. Posts that were already published are not sent. To leave a post out, check \"Do not publish this post on the networks\" in its editor."
+msgstr ""
+
 msgid "Facebook post"
 msgstr ""
 
@@ -966,6 +978,15 @@ msgid "In the queue to be published"
 msgstr ""
 
 msgid "Error"
+msgstr ""
+
+msgid "Do not publish this post on the networks"
+msgstr ""
+
+msgid "In the queue: the summary and the images are being created and the post will be published on the networks in a moment."
+msgstr ""
+
+msgid "This post will be published automatically on %s when you publish it."
 msgstr ""
 
 msgid "Create a Facebook and an Instagram version of this post: a short summary with hashtags and the featured image adapted to each network."

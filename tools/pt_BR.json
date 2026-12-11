@@ -363,5 +363,12 @@
 "Facebook and Instagram posts generated.": "Posts para Facebook e Instagram gerados.",
 "Publish the post on the site first: the social post links to it.": "Publique o post no site antes: o post das redes aponta para ele.",
 "An import is running, so the post was queued and will be published in a moment.": "Há uma importação em andamento; o post entrou na fila e será publicado em instantes.",
-"Published on %s.": "Publicado no %s."
+"Published on %s.": "Publicado no %s.",
+"Automatic publishing": "Publicação automática",
+"Publish on %s every post published on the site": "Publicar no %s todo post publicado no site",
+"Post types:": "Tipos de post:",
+"Imported or written by hand, now or scheduled: when a post is published on the site, its summary and images are created and it goes to the networks a few seconds later, one at a time. Posts that were already published are not sent. To leave a post out, check \"Do not publish this post on the networks\" in its editor.": "Importado ou escrito à mão, publicado na hora ou agendado: quando um post é publicado no site, o resumo e as imagens são criados e ele vai para as redes alguns segundos depois, um de cada vez. Posts que já estavam publicados não são enviados. Para deixar um post de fora, marque \"Não publicar este post nas redes\" no editor dele.",
+"Do not publish this post on the networks": "Não publicar este post nas redes",
+"In the queue: the summary and the images are being created and the post will be published on the networks in a moment.": "Na fila: o resumo e as imagens estão sendo criados e o post será publicado nas redes em instantes.",
+"This post will be published automatically on %s when you publish it.": "Este post será publicado automaticamente no %s quando você publicá-lo."
 }

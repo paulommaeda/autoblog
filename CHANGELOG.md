@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.4.0
+
+- **Todo post publicado no site vai para o Facebook e o Instagram** (opção em Configurações → Facebook e Instagram → Publicação automática): posts importados ou escritos à mão, publicados na hora ou agendados. O resumo e as imagens são criados na fila, em segundo plano, então publicar no site continua rápido.
+- Escolha dos tipos de post (padrão: Posts).
+- Caixa no editor para deixar um post de fora: "Não publicar este post nas redes".
+- Posts que já estavam publicados não são enviados, e editar um post publicado não publica de novo.
+
 ## 5.3.0
 
 - **Facebook e Instagram.** Para cada post importado, o AutoBlog cria:

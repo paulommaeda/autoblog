@@ -23,7 +23,24 @@ $autoblog_states = array(
 <div class="autoblog-social">
 	<?php wp_nonce_field( 'autoblog_social_box_' . $post->ID, 'autoblog_social_nonce' ); ?>
 
-	<?php if ( ! $has ) : ?>
+	<?php
+	$autoblog_global = array_filter( Social::global_auto( $post->post_type ) );
+	$autoblog_done   = false;
+	foreach ( (array) $data['status'] as $autoblog_s ) {
+		$autoblog_done = $autoblog_done || ( isset( $autoblog_s['state'] ) && 'done' === $autoblog_s['state'] );
+	}
+	?>
+	<?php if ( $autoblog_global && ! $autoblog_done ) : ?>
+		<p>
+			<label><input type="checkbox" name="autoblog_social[skip]" value="1" <?php checked( (bool) get_post_meta( $post->ID, Social::SKIP, true ) ); ?>> <?php esc_html_e( 'Do not publish this post on the networks', 'autoblog' ); ?></label>
+		</p>
+	<?php endif; ?>
+	<?php if ( ! empty( $data['needs_prepare'] ) ) : ?>
+		<p><strong><?php esc_html_e( 'In the queue: the summary and the images are being created and the post will be published on the networks in a moment.', 'autoblog' ); ?></strong></p>
+	<?php elseif ( ! $has ) : ?>
+		<?php if ( $autoblog_global && 'publish' !== $post->post_status ) : ?>
+			<p><?php echo esc_html( sprintf( /* translators: %s: networks */ __( 'This post will be published automatically on %s when you publish it.', 'autoblog' ), implode( ' / ', array_intersect_key( Social::labels(), $autoblog_global ) ) ) ); ?></p>
+		<?php endif; ?>
 		<p><?php esc_html_e( 'Create a Facebook and an Instagram version of this post: a short summary with hashtags and the featured image adapted to each network.', 'autoblog' ); ?></p>
 		<p><a class="button button-primary" href="<?php echo esc_url( $generate ); ?>"><?php esc_html_e( 'Generate social posts', 'autoblog' ); ?></a></p>
 		<p class="description"><?php esc_html_e( 'Save the post first if you changed the title, text or featured image.', 'autoblog' ); ?></p>

@@ -27,6 +27,7 @@ class Social {
 
 	const META  = '_autoblog_social';
 	const QUEUE = '_autoblog_social_next';
+	const SKIP  = '_autoblog_social_skip';
 
 	const NETWORKS = array( 'facebook', 'instagram' );
 
@@ -135,6 +136,7 @@ class Social {
 		if ( isset( $options['auto'] ) ) {
 			$data['auto'] = array_map( 'boolval', (array) $options['auto'] );
 		}
+		unset( $data['needs_prepare'] );
 		self::put( $post_id, $data );
 
 		if ( 'publish' === $post->post_status ) {
@@ -342,6 +344,26 @@ class Social {
 		if ( ! $post_id ) {
 			return false;
 		}
+		$data = self::get( $post_id );
+		if ( ! empty( $data['needs_prepare'] ) ) {
+			if ( get_post_meta( $post_id, self::SKIP, true ) ) {
+				delete_post_meta( $post_id, self::QUEUE );
+				delete_post_meta( $post_id, self::META );
+				return true;
+			}
+			$feed = Feeds::get( (int) get_post_meta( $post_id, 'original_feed_id', true ) );
+			$meta = $feed ? $feed['meta'] : array();
+			delete_post_meta( $post_id, self::QUEUE );
+			self::prepare(
+				$post_id,
+				array(
+					'auto'         => $data['auto'],
+					'provider'     => isset( $meta['ai_provider'] ) ? $meta['ai_provider'] : '',
+					'model'        => isset( $meta['ai_model'] ) ? $meta['ai_model'] : '',
+					'instructions' => isset( $meta['social_instructions'] ) ? $meta['social_instructions'] : '',
+				)
+			);
+		}
 		self::publish( $post_id );
 		return true;
 	}
@@ -453,10 +475,48 @@ class Social {
 	 * @param \WP_Post $post Post.
 	 */
 	public function on_publish( $new, $old, $post ) {
-		if ( 'publish' !== $new || 'publish' === $old || ! metadata_exists( 'post', $post->ID, self::META ) ) {
+		if ( 'publish' !== $new || 'publish' === $old ) {
 			return;
 		}
-		self::queue( $post->ID );
+		if ( metadata_exists( 'post', $post->ID, self::META ) ) {
+			self::queue( $post->ID );
+			return;
+		}
+		// "Every post published on the site": the texts and images are made
+		// in the background queue, so publishing on the site stays fast.
+		$auto = self::global_auto( $post->post_type );
+		if ( ! array_filter( $auto ) ) {
+			return;
+		}
+		self::put(
+			$post->ID,
+			array_merge(
+				self::get( $post->ID ),
+				array(
+					'needs_prepare' => true,
+					'auto'          => $auto,
+				)
+			)
+		);
+		// The queue runs after the pause (at least 10 s), which leaves time for the
+		// editor to save the featured image and the box.
+		update_post_meta( $post->ID, self::QUEUE, time() );
+		Scheduler::queue_next();
+	}
+
+	/**
+	 * Networks where every published post of a type goes automatically.
+	 *
+	 * @param string $post_type Post type.
+	 * @return array facebook/instagram => bool.
+	 */
+	public static function global_auto( $post_type ) {
+		$types = (array) Settings::get( 'social_post_types', array( 'post' ) );
+		$auto  = array();
+		foreach ( self::NETWORKS as $network ) {
+			$auto[ $network ] = in_array( $post_type, $types, true ) && ! empty( Settings::get( 'social_auto_' . $network, 0 ) );
+		}
+		return $auto;
 	}
 
 	/**
@@ -476,14 +536,15 @@ class Social {
 	 */
 	public static function after_import( $post_id, array $meta ) {
 		if ( empty( $meta['social'] ) ) {
-			return;
+			return; // Still covered by "every published post" (on_publish), when that is on.
 		}
+		$global = self::global_auto( get_post_type( $post_id ) );
 		self::prepare(
 			$post_id,
 			array(
 				'auto'         => array(
-					'facebook'  => ! empty( $meta['social_facebook'] ),
-					'instagram' => ! empty( $meta['social_instagram'] ),
+					'facebook'  => ! empty( $meta['social_facebook'] ) || $global['facebook'],
+					'instagram' => ! empty( $meta['social_instagram'] ) || $global['instagram'],
 				),
 				'provider'     => isset( $meta['ai_provider'] ) ? $meta['ai_provider'] : '',
 				'model'        => isset( $meta['ai_model'] ) ? $meta['ai_model'] : '',
@@ -533,10 +594,16 @@ class Social {
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE || wp_is_post_revision( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
 		}
-		if ( ! metadata_exists( 'post', $post_id, self::META ) ) {
-			return;
+		$in_skip = isset( $_POST['autoblog_social']['skip'] ); // phpcs:ignore WordPress.Security.ValidationSanitization
+		if ( $in_skip ) {
+			update_post_meta( $post_id, self::SKIP, 1 );
+		} else {
+			delete_post_meta( $post_id, self::SKIP );
 		}
 		$data = self::get( $post_id );
+		if ( ! metadata_exists( 'post', $post_id, self::META ) || ! empty( $data['needs_prepare'] ) ) {
+			return;
+		}
 		$in   = isset( $_POST['autoblog_social'] ) && is_array( $_POST['autoblog_social'] ) ? wp_unslash( $_POST['autoblog_social'] ) : array(); // phpcs:ignore WordPress.Security.ValidationSanitization.InputNotSanitized
 		foreach ( self::NETWORKS as $network ) {
 			if ( isset( $in[ $network ] ) ) {
