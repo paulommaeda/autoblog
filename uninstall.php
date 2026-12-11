@@ -1,0 +1,24 @@
+<?php
+/**
+ * Uninstall.
+ *
+ * Settings and scheduled events are always removed. Feeds and the log are
+ * kept (they share the AutoBlog 4.x tables), unless wp-config.php defines
+ * AUTOBLOG_UNINSTALL_DELETE_DATA as true.
+ *
+ * @package AutoBlog
+ */
+
+defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
+
+wp_clear_scheduled_hook( 'autoblog_tick' );
+wp_clear_scheduled_hook( 'autoblog_daily' );
+delete_option( 'autoblog_settings' );
+delete_site_transient( 'autoblog_github_release' );
+
+if ( defined( 'AUTOBLOG_UNINSTALL_DELETE_DATA' ) && AUTOBLOG_UNINSTALL_DELETE_DATA ) {
+	global $wpdb;
+	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->base_prefix}autoblog" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->base_prefix}autoblog_log" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	delete_site_option( 'autoblog_db_version' );
+}

@@ -1,0 +1,20 @@
+=== AutoBlog ===
+Contributors: paulommaeda
+Tags: rss, autoblog, feed import, ai, translation
+Requires at least: 6.0
+Tested up to: 6.9
+Requires PHP: 7.4
+Stable tag: 5.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Importa posts de feeds RSS/Atom com reescrita e tradução por IA (OpenAI ChatGPT, Anthropic Claude e Google Gemini).
+
+== Description ==
+
+Continuação do AutoBlog 4.x da WPMU DEV, reescrito para WordPress e PHP atuais. Veja o README.md para a documentação completa.
+
+== Changelog ==
+
+= 5.0.0 =
+* Reescrita completa, com IA (OpenAI, Claude, Gemini), artigo completo, imagens, atualizações via GitHub e interface em português.

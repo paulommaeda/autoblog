@@ -1,0 +1,764 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: AutoBlog\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
+
+msgid "The original page returned HTTP %d."
+msgstr ""
+
+msgid "Could not find the article text on the original page."
+msgstr ""
+
+msgid "Automatic (media tags, enclosure, og:image, first image)"
+msgstr ""
+
+msgid "media:thumbnail / media:content tag"
+msgstr ""
+
+msgid "Enclosure tag"
+msgstr ""
+
+msgid "First image in the content"
+msgstr ""
+
+msgid "Last image in the content"
+msgstr ""
+
+msgid "The downloaded file is not an image."
+msgstr ""
+
+msgid "Don't import a featured image"
+msgstr ""
+
+msgid "Feed not found."
+msgstr ""
+
+msgid "This feed is already being processed. Try again in a few minutes."
+msgstr ""
+
+msgid "Invalid feed URL."
+msgstr ""
+
+msgid "No entries found in the feed."
+msgstr ""
+
+msgid "Duplicate skipped"
+msgstr ""
+
+msgid "Did not match filters"
+msgstr ""
+
+msgid "Post insert failed"
+msgstr ""
+
+msgid "Post imported"
+msgstr ""
+
+msgid "Post updated"
+msgstr ""
+
+msgid "AI processed"
+msgstr ""
+
+msgid "AI error"
+msgstr ""
+
+msgid "Image error"
+msgstr ""
+
+msgid "Full content error"
+msgstr ""
+
+msgid "Invalid feed URL"
+msgstr ""
+
+msgid "Feed fetch error"
+msgstr ""
+
+msgid "Processing error"
+msgstr ""
+
+msgid "Feed processed"
+msgstr ""
+
+msgid "Skipped (before start date)"
+msgstr ""
+
+msgid "Skipped (after end date)"
+msgstr ""
+
+msgid "Feed processed, nothing new"
+msgstr ""
+
+msgid "Every 5 minutes (AutoBlog)"
+msgstr ""
+
+msgid "Imports posts from RSS/Atom feeds, with AI rewriting and translation (OpenAI ChatGPT, Google Gemini and Anthropic Claude)."
+msgstr ""
+
+msgid "Feeds"
+msgstr ""
+
+msgid "Check for updates"
+msgstr ""
+
+msgid "You are not allowed to update plugins."
+msgstr ""
+
+msgid "See the release notes on GitHub."
+msgstr ""
+
+msgid "Claude declined to process this content. %s"
+msgstr ""
+
+msgid "Answer truncated (max_tokens). Try a shorter article."
+msgstr ""
+
+msgid "Empty answer from Claude."
+msgstr ""
+
+msgid "Gemini blocked the content (%s)."
+msgstr ""
+
+msgid "Answer truncated (max tokens). Try a shorter article."
+msgstr ""
+
+msgid "Gemini stopped early (%s)."
+msgstr ""
+
+msgid "Empty answer from Gemini."
+msgstr ""
+
+msgid "Incomplete answer from OpenAI (%s)."
+msgstr ""
+
+msgid "The model refused: %s"
+msgstr ""
+
+msgid "Empty answer from OpenAI."
+msgstr ""
+
+msgid "Unknown AI provider."
+msgstr ""
+
+msgid "No API key configured for %s."
+msgstr ""
+
+msgid "HTTP %1$d: %2$s"
+msgstr ""
+
+msgid "Invalid response from the AI provider."
+msgstr ""
+
+msgid "Disabled (import as-is)"
+msgstr ""
+
+msgid "Rewrite (same language)"
+msgstr ""
+
+msgid "Translate (faithful translation)"
+msgstr ""
+
+msgid "Rewrite and translate"
+msgstr ""
+
+msgid "AI is disabled for this feed."
+msgstr ""
+
+msgid "Article too long for AI processing (%1$d characters, limit %2$d). Raise the limit in Settings."
+msgstr ""
+
+msgid "Could not read the AI answer (invalid JSON)."
+msgstr ""
+
+msgid "Add feed"
+msgstr ""
+
+msgid "Log"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Feed preview"
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+msgid "%d models found. Pick one in the field."
+msgstr ""
+
+msgid "Delete this feed? Imported posts are kept."
+msgstr ""
+
+msgid "The old AutoBlog 4.x plugin is still active. Deactivate it: AutoBlog 5 already uses your existing feeds, and running both would import posts twice."
+msgstr ""
+
+msgid "You are not allowed to do this."
+msgstr ""
+
+msgid "Please enter a valid feed URL."
+msgstr ""
+
+msgid "Feed saved."
+msgstr ""
+
+msgid "Feed deleted."
+msgstr ""
+
+msgid "(copy)"
+msgstr ""
+
+msgid "<strong>%1$s</strong>: %2$d imported, %3$d updated, %4$d duplicates skipped."
+msgstr ""
+
+msgid "Stopped at the limit of %d posts per run (Settings). Run again to continue."
+msgstr ""
+
+msgid "Settings saved."
+msgstr ""
+
+msgid "Manual only (paused)"
+msgstr ""
+
+msgid "Every 15 minutes"
+msgstr ""
+
+msgid "Every 30 minutes"
+msgstr ""
+
+msgid "Every hour"
+msgstr ""
+
+msgid "Every 2 hours"
+msgstr ""
+
+msgid "Every 6 hours"
+msgstr ""
+
+msgid "Every 12 hours"
+msgstr ""
+
+msgid "Once a day"
+msgstr ""
+
+msgid "Edit feed"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Feed URL"
+msgstr ""
+
+msgid "RSS or Atom feed address."
+msgstr ""
+
+msgid "Full article"
+msgstr ""
+
+msgid "Fetch the full article from the original page when the feed only has a summary"
+msgstr ""
+
+msgid "SSL"
+msgstr ""
+
+msgid "Verify the SSL certificate of the feed (uncheck only for sites with broken certificates)"
+msgstr ""
+
+msgid "Artificial intelligence"
+msgstr ""
+
+msgid "Mode"
+msgstr ""
+
+msgid "Provider"
+msgstr ""
+
+msgid "Default (%s)"
+msgstr ""
+
+msgid "no API key"
+msgstr ""
+
+msgid "Model (empty = default from Settings)"
+msgstr ""
+
+msgid "API keys and default models are configured in <a href=\"%s\">Settings</a>."
+msgstr ""
+
+msgid "Target language"
+msgstr ""
+
+msgid "Generate"
+msgstr ""
+
+msgid "New title"
+msgstr ""
+
+msgid "Excerpt / meta description"
+msgstr ""
+
+msgid "Tags"
+msgstr ""
+
+msgid "Extra instructions"
+msgstr ""
+
+msgid "E.g.: Informal tone, short paragraphs, write for beginners, end with a short conclusion."
+msgstr ""
+
+msgid "If the AI fails"
+msgstr ""
+
+msgid "Skip the item and retry on the next run"
+msgstr ""
+
+msgid "Import the original as a draft"
+msgstr ""
+
+msgid "Import the original with the normal status"
+msgstr ""
+
+msgid "Publishing"
+msgstr ""
+
+msgid "Post type / status"
+msgstr ""
+
+msgid "Published"
+msgstr ""
+
+msgid "Draft"
+msgstr ""
+
+msgid "Pending review"
+msgstr ""
+
+msgid "Private"
+msgstr ""
+
+msgid "Author"
+msgstr ""
+
+msgid "Feed author (if a matching user exists)"
+msgstr ""
+
+msgid "otherwise"
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid "— None —"
+msgstr ""
+
+msgid "Comma separated"
+msgstr ""
+
+msgid "Feed categories"
+msgstr ""
+
+msgid "Use the categories of the feed items as"
+msgstr ""
+
+msgid "(ignore them)"
+msgstr ""
+
+msgid "Create the terms that do not exist yet"
+msgstr ""
+
+msgid "Post date"
+msgstr ""
+
+msgid "Original date of the item"
+msgstr ""
+
+msgid "Import date"
+msgstr ""
+
+msgid "Content"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "Full text"
+msgstr ""
+
+msgid "Only the first"
+msgstr ""
+
+msgid "words"
+msgstr ""
+
+msgid "sentences"
+msgstr ""
+
+msgid "paragraphs"
+msgstr ""
+
+msgid "Source link"
+msgstr ""
+
+msgid "Source: %FEEDTITLE%"
+msgstr ""
+
+msgid "Text of the link to the original article added at the end of the post. Placeholders: %ORIGINALTITLE%, %FEEDTITLE%, %POSTURL%, %FEEDURL%. Leave empty for no link."
+msgstr ""
+
+msgid "Open in a new tab"
+msgstr ""
+
+msgid "SEO"
+msgstr ""
+
+msgid "Point the canonical URL to the original article"
+msgstr ""
+
+msgid "Recommended when the content is not rewritten, to avoid duplicate-content penalties."
+msgstr ""
+
+msgid "Updates"
+msgstr ""
+
+msgid "Update posts already imported when the original item changes"
+msgstr ""
+
+msgid "Images"
+msgstr ""
+
+msgid "Featured image"
+msgstr ""
+
+msgid "Images in the text"
+msgstr ""
+
+msgid "Download them to the media library (no hotlinking)"
+msgstr ""
+
+msgid "Remove them from the text"
+msgstr ""
+
+msgid "Filters"
+msgstr ""
+
+msgid "Only import items that match. Separate words with commas. Leave empty to import everything."
+msgstr ""
+
+msgid "All of these words"
+msgstr ""
+
+msgid "Any of these words"
+msgstr ""
+
+msgid "This exact phrase"
+msgstr ""
+
+msgid "None of these words"
+msgstr ""
+
+msgid "Any of these feed categories"
+msgstr ""
+
+msgid "Regular expression"
+msgstr ""
+
+msgid "Schedule"
+msgstr ""
+
+msgid "Check the feed"
+msgstr ""
+
+msgid "Items to check"
+msgstr ""
+
+msgid "How many of the newest feed items are considered on each run (0 = all)."
+msgstr ""
+
+msgid "Active period"
+msgstr ""
+
+msgid "From"
+msgstr ""
+
+msgid "until"
+msgstr ""
+
+msgid "Optional."
+msgstr ""
+
+msgid "Save feed"
+msgstr ""
+
+msgid "Save and run now"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "posts imported (7 days)"
+msgstr ""
+
+msgid "processed by AI"
+msgstr ""
+
+msgid "duplicates skipped"
+msgstr ""
+
+msgid "errors"
+msgstr ""
+
+msgid "WP-Cron is disabled on this site (DISABLE_WP_CRON). Make sure a real cron job calls wp-cron.php, or use the AutoBlog cron URL shown in Settings."
+msgstr ""
+
+msgid "No feeds yet"
+msgstr ""
+
+msgid "Add an RSS or Atom feed and AutoBlog will turn its items into posts, optionally rewritten or translated by AI."
+msgstr ""
+
+msgid "Add your first feed"
+msgstr ""
+
+msgid "Feed"
+msgstr ""
+
+msgid "AI"
+msgstr ""
+
+msgid "Last run"
+msgstr ""
+
+msgid "Next run"
+msgstr ""
+
+msgid "Posts"
+msgstr ""
+
+msgid "(no title)"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Run now"
+msgstr ""
+
+msgid "Preview / test AI"
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "%s ago"
+msgstr ""
+
+msgid "Pending"
+msgstr ""
+
+msgid "in %s"
+msgstr ""
+
+msgid "Processing log"
+msgstr ""
+
+msgid "All feeds"
+msgstr ""
+
+msgid "All events"
+msgstr ""
+
+msgid "Imported posts"
+msgstr ""
+
+msgid "Errors"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "No entries."
+msgstr ""
+
+msgid "Preview: %s"
+msgstr ""
+
+msgid "Back to feeds"
+msgstr ""
+
+msgid "AI test result"
+msgstr ""
+
+msgid "nothing was saved."
+msgstr ""
+
+msgid "Original"
+msgstr ""
+
+msgid "AI version"
+msgstr ""
+
+msgid "Tags:"
+msgstr ""
+
+msgid "%1$s — %2$d items in the feed."
+msgstr ""
+
+msgid "Item"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Already imported"
+msgstr ""
+
+msgid "Filtered out"
+msgstr ""
+
+msgid "Will be imported"
+msgstr ""
+
+msgid "Test AI on this item"
+msgstr ""
+
+msgid "AutoBlog settings"
+msgstr ""
+
+msgid "AI providers"
+msgstr ""
+
+msgid "Default provider"
+msgstr ""
+
+msgid "Used by feeds that do not choose a provider."
+msgstr ""
+
+msgid "API key"
+msgstr ""
+
+msgid "defined in wp-config.php"
+msgstr ""
+
+msgid "Paste the key"
+msgstr ""
+
+msgid "Get a key"
+msgstr ""
+
+msgid "Remove the saved key"
+msgstr ""
+
+msgid "Default model"
+msgstr ""
+
+msgid "Test key and list models"
+msgstr ""
+
+msgid "E.g.: %s. Save the key first, then use the button to see every model available to it."
+msgstr ""
+
+msgid "Effort"
+msgstr ""
+
+msgid "Higher effort = more careful text, slower and more expensive. \"medium\" is a good balance for articles."
+msgstr ""
+
+msgid "Default language"
+msgstr ""
+
+msgid "Target language of translations when the feed does not set one."
+msgstr ""
+
+msgid "Limits"
+msgstr ""
+
+msgid "Request timeout (seconds)"
+msgstr ""
+
+msgid "Maximum article size sent to the AI (characters)"
+msgstr ""
+
+msgid "Longer articles are not sent to the AI (they follow the feed's \"if the AI fails\" rule). 0 = no limit."
+msgstr ""
+
+msgid "Processing"
+msgstr ""
+
+msgid "Posts per run"
+msgstr ""
+
+msgid "Maximum new posts per feed on each run, to avoid timeouts and big AI bills (0 = no limit). The rest is imported on the next runs."
+msgstr ""
+
+msgid "Keep the log for"
+msgstr ""
+
+msgid "days"
+msgstr ""
+
+msgid "Real cron (optional)"
+msgstr ""
+
+msgid "AutoBlog uses WP-Cron, which only runs when the site has visits. For punctual imports, add a cron job on your server calling this URL every 5 minutes:"
+msgstr ""
+
+msgid "Or with WP-CLI:"
+msgstr ""
+
+msgid "Generate a new secret key (the old URL stops working)"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Installed: %s"
+msgstr ""
+
+msgid "latest on GitHub: %s"
+msgstr ""
+
+msgid "Update now"
+msgstr ""
+
+msgid "Check for updates now"
+msgstr ""
+
+msgid "Release notes"
+msgstr ""
+
+msgid "New versions published on GitHub appear in Dashboard → Updates like any other plugin, and automatic updates can be enabled on the Plugins screen."
+msgstr ""
+
+msgid "GitHub token (optional)"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Only needed if the repository becomes private."
+msgstr ""
+
+msgid "Save settings"
+msgstr ""
+
+msgid "Every %d minute"
+msgid_plural "Every %d minutes"
+msgstr[0] ""
+msgstr[1] ""
