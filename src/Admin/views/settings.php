@@ -128,7 +128,14 @@ $autoblog_has_update = $release && version_compare( $release['version'], AUTOBLO
 					<th scope="row"><label for="ab-per-run"><?php esc_html_e( 'Posts per run', 'autoblog' ); ?></label></th>
 					<td>
 						<input type="number" min="0" id="ab-per-run" class="small-text" name="autoblog[items_per_run]" value="<?php echo esc_attr( $settings['items_per_run'] ); ?>">
-						<p class="description"><?php esc_html_e( 'Maximum new posts per feed on each run, to avoid timeouts and big AI bills (0 = no limit). The rest is imported on the next runs.', 'autoblog' ); ?></p>
+						<p class="description"><?php esc_html_e( 'How many posts are imported on each run, counting all feeds together (0 = no limit). Imports never run in parallel: the next run only starts after the previous one has finished. Use 1 on shared hosting.', 'autoblog' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="ab-pause"><?php esc_html_e( 'Pause between posts', 'autoblog' ); ?></label></th>
+					<td>
+						<input type="number" min="10" id="ab-pause" class="small-text" name="autoblog[pause]" value="<?php echo esc_attr( $settings['pause'] ); ?>"> <?php esc_html_e( 'seconds', 'autoblog' ); ?>
+						<p class="description"><?php esc_html_e( 'Time to wait after a post is finished before starting the next one (minimum 10). Increase it if the server is still overloaded.', 'autoblog' ); ?></p>
 					</td>
 				</tr>
 				<tr>

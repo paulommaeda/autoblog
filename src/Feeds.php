@@ -184,6 +184,8 @@ class Feeds {
 		global $wpdb;
 		$wpdb->delete( Installer::feeds_table(), array( 'feed_id' => $feed_id ) );
 		$wpdb->delete( Installer::logs_table(), array( 'feed_id' => $feed_id ) );
+		delete_option( 'autoblog_failed_' . $feed_id );
+		delete_transient( 'autoblog_rejected_' . $feed_id );
 	}
 
 	/**

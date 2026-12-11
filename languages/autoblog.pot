@@ -29,10 +29,10 @@ msgstr ""
 msgid "Don't import a featured image"
 msgstr ""
 
-msgid "Feed not found."
+msgid "Another import is running. Posts are imported one at a time; try again in a moment."
 msgstr ""
 
-msgid "This feed is already being processed. Try again in a few minutes."
+msgid "Feed not found."
 msgstr ""
 
 msgid "Invalid feed URL."
@@ -260,7 +260,7 @@ msgstr ""
 msgid "<strong>%1$s</strong>: %2$d imported, %3$d updated, %4$d duplicates skipped."
 msgstr ""
 
-msgid "Stopped at the limit of %d posts per run (Settings). Run again to continue."
+msgid "The other new posts are imported in the background, one at a time, with a pause of %d seconds between them."
 msgstr ""
 
 msgid "Settings saved."
@@ -779,7 +779,16 @@ msgstr ""
 msgid "Posts per run"
 msgstr ""
 
-msgid "Maximum new posts per feed on each run, to avoid timeouts and big AI bills (0 = no limit). The rest is imported on the next runs."
+msgid "How many posts are imported on each run, counting all feeds together (0 = no limit). Imports never run in parallel: the next run only starts after the previous one has finished. Use 1 on shared hosting."
+msgstr ""
+
+msgid "Pause between posts"
+msgstr ""
+
+msgid "seconds"
+msgstr ""
+
+msgid "Time to wait after a post is finished before starting the next one (minimum 10). Increase it if the server is still overloaded."
 msgstr ""
 
 msgid "Keep the log for"

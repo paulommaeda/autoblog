@@ -280,5 +280,11 @@
 "This URL is an RSS feed. Choose \"RSS / Atom feed\" or \"Detect automatically\".": "Esta URL é um feed RSS. Escolha \"Feed RSS / Atom\" ou \"Detectar automaticamente\".",
 "WordPress API": "API WordPress",
 "WordPress site (REST API)": "Site WordPress (API REST)",
-"WordPress site: the posts will be read from its REST API (%s), with full content and featured images.": "Site WordPress: os posts serão lidos pela API REST (%s), com conteúdo completo e imagens destacadas."
+"WordPress site: the posts will be read from its REST API (%s), with full content and featured images.": "Site WordPress: os posts serão lidos pela API REST (%s), com conteúdo completo e imagens destacadas.",
+"Another import is running. Posts are imported one at a time; try again in a moment.": "Outra importação está em andamento. Os posts são importados um de cada vez; tente de novo em instantes.",
+"The other new posts are imported in the background, one at a time, with a pause of %d seconds between them.": "Os outros posts novos serão importados em segundo plano, um de cada vez, com uma pausa de %d segundos entre eles.",
+"How many posts are imported on each run, counting all feeds together (0 = no limit). Imports never run in parallel: the next run only starts after the previous one has finished. Use 1 on shared hosting.": "Quantos posts são importados em cada execução, somando todos os feeds (0 = sem limite). As importações nunca rodam em paralelo: a próxima só começa depois que a anterior termina. Use 1 em hospedagem compartilhada.",
+"Pause between posts": "Pausa entre posts",
+"seconds": "segundos",
+"Time to wait after a post is finished before starting the next one (minimum 10). Increase it if the server is still overloaded.": "Tempo de espera depois que um post termina, antes de começar o próximo (mínimo 10). Aumente se o servidor continuar sobrecarregado."
 }

@@ -16,6 +16,7 @@ defined( 'ABSPATH' ) || exit;
 class Scheduler {
 
 	const HOOK       = 'autoblog_tick';
+	const NEXT_HOOK  = 'autoblog_next';
 	const DAILY_HOOK = 'autoblog_daily';
 	const INTERVAL   = 'autoblog_five_minutes';
 
@@ -25,6 +26,7 @@ class Scheduler {
 	public function register() {
 		add_filter( 'cron_schedules', array( $this, 'add_interval' ) ); // phpcs:ignore WordPress.WP.CronInterval
 		add_action( self::HOOK, array( __CLASS__, 'run_due' ) );
+		add_action( self::NEXT_HOOK, array( __CLASS__, 'run_due' ) );
 		add_action( self::DAILY_HOOK, array( $this, 'daily' ) );
 		add_action( 'init', array( $this, 'external_cron' ), 1 );
 		add_action( 'admin_init', array( __CLASS__, 'schedule' ) );
@@ -61,32 +63,67 @@ class Scheduler {
 	 */
 	public static function unschedule() {
 		wp_clear_scheduled_hook( self::HOOK );
+		wp_clear_scheduled_hook( self::NEXT_HOOK );
 		wp_clear_scheduled_hook( self::DAILY_HOOK );
 	}
 
 	/**
-	 * Processes every due feed of the current site, within a time budget.
+	 * Processes the due feeds, one post at a time.
 	 *
-	 * @param int $budget Seconds.
+	 * Only one run happens at a time on the site (Lock). A run works on at
+	 * most "Posts per run" posts in total, across all feeds; when there is
+	 * more to do, the next run is queued only after this one has finished,
+	 * with the "Pause between posts" setting in between.
+	 *
+	 * @param int      $budget Seconds.
+	 * @param int|null $limit  Posts per run; null = setting; 0 = no limit.
 	 * @return array Summaries keyed by feed id.
 	 */
-	public static function run_due( $budget = 0 ) {
+	public static function run_due( $budget = 0, $limit = null ) {
 		$budget = $budget ? (int) $budget : (int) apply_filters( 'autoblog_run_time_budget', 240 );
+		$limit  = null === $limit ? Importer::per_run() : max( 0, (int) $limit );
 		$start  = time();
 		$result = array();
+
+		if ( ! Lock::acquire() ) {
+			return $result; // Another run is in progress: it will queue the next one.
+		}
 
 		if ( function_exists( 'set_time_limit' ) ) {
 			@set_time_limit( max( 300, $budget + 60 ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 		}
 		ignore_user_abort( true );
 
-		foreach ( Feeds::due( 20 ) as $feed_id ) {
-			if ( time() - $start > $budget ) {
-				break;
+		$done = 0;
+		try {
+			foreach ( Feeds::due( 20 ) as $feed_id ) {
+				if ( time() - $start > $budget || ( $limit > 0 && $done >= $limit ) ) {
+					break;
+				}
+				$stats              = Importer::run( $feed_id, false, $limit > 0 ? $limit - $done : 0 );
+				$result[ $feed_id ] = $stats;
+				$done              += isset( $stats['work'] ) ? (int) $stats['work'] : 0;
 			}
-			$result[ $feed_id ] = Importer::run( $feed_id );
+		} finally {
+			Lock::release();
+		}
+
+		if ( Feeds::due( 1 ) ) {
+			self::queue_next();
 		}
 		return $result;
+	}
+
+	/**
+	 * Queues the next run after the pause, unless one is already queued.
+	 * Called only when a run has finished, so runs never overlap.
+	 */
+	public static function queue_next() {
+		if ( wp_next_scheduled( self::NEXT_HOOK ) ) {
+			return;
+		}
+		$pause = max( 0, (int) Settings::get( 'pause', 60 ) );
+		wp_schedule_single_event( time() + max( 10, $pause ), self::NEXT_HOOK );
 	}
 
 	/**

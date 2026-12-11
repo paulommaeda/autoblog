@@ -52,21 +52,37 @@ class CLI {
 	 * [--all]
 	 * : Process every feed now, ignoring the schedule.
 	 *
+	 * [--limit=<number>]
+	 * : Posts to import in this run (default: the "Posts per run" setting; 0 = no limit).
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp autoblog run
 	 *     wp autoblog run --feed=3
 	 */
 	public function run( $args, $assoc_args ) {
+		$limit = isset( $assoc_args['limit'] ) ? max( 0, (int) $assoc_args['limit'] ) : null;
 		if ( ! empty( $assoc_args['feed'] ) ) {
-			$results = array( (int) $assoc_args['feed'] => Importer::run( (int) $assoc_args['feed'], true ) );
+			$results = array( (int) $assoc_args['feed'] => Importer::run( (int) $assoc_args['feed'], true, $limit ) );
 		} elseif ( ! empty( $assoc_args['all'] ) ) {
 			$results = array();
+			$left    = null === $limit ? Importer::per_run() : $limit;
 			foreach ( Feeds::all() as $feed ) {
-				$results[ $feed['feed_id'] ] = Importer::run( $feed['feed_id'], true );
+				$stats                         = Importer::run( $feed['feed_id'], true, $left );
+				$results[ $feed['feed_id'] ] = $stats;
+				if ( $left > 0 ) {
+					$left -= (int) $stats['work'];
+					if ( $left <= 0 ) {
+						break;
+					}
+				}
 			}
 		} else {
-			$results = Scheduler::run_due( 3600 );
+			if ( \AutoBlog\Lock::is_locked() ) {
+				WP_CLI::warning( 'Another import is running.' );
+				return;
+			}
+			$results = Scheduler::run_due( 3600, $limit );
 		}
 
 		if ( ! $results ) {

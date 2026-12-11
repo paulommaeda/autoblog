@@ -283,6 +283,7 @@ class Admin {
 
 		if ( $old && $old != $meta ) { // phpcs:ignore Universal.Operators.StrictComparisons -- filters may have changed.
 			delete_transient( 'autoblog_rejected_' . $feed_id );
+			delete_option( 'autoblog_failed_' . $feed_id );
 		}
 		$feed_id = Feeds::save( $meta, $feed_id );
 
@@ -449,10 +450,12 @@ class Admin {
 		if ( $stats['errors'] ) {
 			$message .= '<br>' . implode( '<br>', array_map( 'esc_html', array_slice( $stats['errors'], 0, 5 ) ) );
 		}
-		$per_run = (int) Settings::get( 'items_per_run' );
-		if ( $per_run && $stats['imported'] + $stats['updated'] >= $per_run ) {
-			/* translators: %d: limit */
-			$message .= '<br>' . sprintf( esc_html__( 'Stopped at the limit of %d posts per run (Settings). Run again to continue.', 'autoblog' ), $per_run );
+		if ( ! empty( $stats['more'] ) ) {
+			$message .= '<br>' . sprintf(
+				/* translators: %d: seconds */
+				esc_html__( 'The other new posts are imported in the background, one at a time, with a pause of %d seconds between them.', 'autoblog' ),
+				max( 10, (int) Settings::get( 'pause', 60 ) )
+			);
 		}
 		self::flash( $message, $stats['errors'] ? 'warning' : 'success' );
 		wp_safe_redirect( admin_url( 'admin.php?page=autoblog' ) );
@@ -475,7 +478,8 @@ class Admin {
 			'ai_timeout'       => max( 30, absint( isset( $in['ai_timeout'] ) ? $in['ai_timeout'] : 180 ) ),
 			'default_language' => sanitize_text_field( isset( $in['default_language'] ) ? $in['default_language'] : '' ),
 			'max_input_chars'  => absint( isset( $in['max_input_chars'] ) ? $in['max_input_chars'] : 60000 ),
-			'items_per_run'    => absint( isset( $in['items_per_run'] ) ? $in['items_per_run'] : 5 ),
+			'items_per_run'    => absint( isset( $in['items_per_run'] ) ? $in['items_per_run'] : 1 ),
+			'pause'            => absint( isset( $in['pause'] ) ? $in['pause'] : 60 ),
 			'log_days'         => max( 1, absint( isset( $in['log_days'] ) ? $in['log_days'] : 14 ) ),
 		);
 

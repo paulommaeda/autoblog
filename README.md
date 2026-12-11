@@ -19,6 +19,7 @@ Plugin WordPress que importa posts automaticamente de feeds RSS/Atom **ou de qua
 - **Publicação**: tipo de post, status, autor, categoria, tags, categorias do feed como tags/categorias, data original ou da importação, link para a fonte, URL canônica (compatível com Yoast e Rank Math).
 - **Duplicados** detectados por GUID e link; opção de atualizar posts quando o original muda.
 - **Registro** de processamento e estatísticas.
+- **Um post por vez**: as importações nunca rodam em paralelo; cada execução importa 1 post e a próxima só começa quando a anterior termina, com pausa configurável (padrão de 60 s). Ideal para hospedagem compartilhada.
 - **Cron**: WP-Cron, URL secreta para cron real do servidor ou WP-CLI.
 - **Atualizações pelo painel do WordPress** direto das releases deste repositório.
 - Interface em português do Brasil.
@@ -85,7 +86,16 @@ wp autoblog list
 wp autoblog run              # processa os feeds pendentes
 wp autoblog run --feed=3     # processa um feed agora
 wp autoblog run --all        # processa todos agora
+wp autoblog run --limit=10   # importa até 10 posts nesta execução (0 = sem limite)
 ```
+
+### Um post por vez
+
+Para não sobrecarregar o servidor, o AutoBlog importa **um post por execução** e nunca roda duas importações ao mesmo tempo, mesmo que o WP-Cron, a URL de cron e o botão "Executar agora" sejam disparados juntos. Quando um feed tem vários posts novos, o próximo é agendado só depois que o anterior termina, respeitando a **Pausa entre posts** (padrão de 60 segundos). Os dois valores ficam em **Configurações → Processamento**.
+
+Se você usa só o cron do servidor (com `DISABLE_WP_CRON`), cada chamada da URL importa um post. Com o cron a cada 5 minutos, isso dá até 12 posts por hora.
+
+Se um post falha (erro da IA, da página de origem ou ao salvar), ele espera para tentar de novo (15 min, 1 h, 6 h e depois 1 dia) e os outros seguem na fila.
 
 ## Atualizações
 

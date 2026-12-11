@@ -29,11 +29,11 @@ msgstr "O arquivo baixado não é uma imagem."
 msgid "Don't import a featured image"
 msgstr "Não importar imagem destacada"
 
+msgid "Another import is running. Posts are imported one at a time; try again in a moment."
+msgstr "Outra importação está em andamento. Os posts são importados um de cada vez; tente de novo em instantes."
+
 msgid "Feed not found."
 msgstr "Feed não encontrado."
-
-msgid "This feed is already being processed. Try again in a few minutes."
-msgstr "Este feed já está sendo processado. Tente novamente em alguns minutos."
 
 msgid "Invalid feed URL."
 msgstr "URL do feed inválida."
@@ -260,8 +260,8 @@ msgstr "(cópia)"
 msgid "<strong>%1$s</strong>: %2$d imported, %3$d updated, %4$d duplicates skipped."
 msgstr "<strong>%1$s</strong>: %2$d importados, %3$d atualizados, %4$d duplicados ignorados."
 
-msgid "Stopped at the limit of %d posts per run (Settings). Run again to continue."
-msgstr "Parou no limite de %d posts por execução (Configurações). Execute de novo para continuar."
+msgid "The other new posts are imported in the background, one at a time, with a pause of %d seconds between them."
+msgstr "Os outros posts novos serão importados em segundo plano, um de cada vez, com uma pausa de %d segundos entre eles."
 
 msgid "Settings saved."
 msgstr "Configurações salvas."
@@ -779,8 +779,17 @@ msgstr "Processamento"
 msgid "Posts per run"
 msgstr "Posts por execução"
 
-msgid "Maximum new posts per feed on each run, to avoid timeouts and big AI bills (0 = no limit). The rest is imported on the next runs."
-msgstr "Máximo de posts novos por feed em cada execução, para evitar timeouts e contas altas de IA (0 = sem limite). O restante é importado nas próximas execuções."
+msgid "How many posts are imported on each run, counting all feeds together (0 = no limit). Imports never run in parallel: the next run only starts after the previous one has finished. Use 1 on shared hosting."
+msgstr "Quantos posts são importados em cada execução, somando todos os feeds (0 = sem limite). As importações nunca rodam em paralelo: a próxima só começa depois que a anterior termina. Use 1 em hospedagem compartilhada."
+
+msgid "Pause between posts"
+msgstr "Pausa entre posts"
+
+msgid "seconds"
+msgstr "segundos"
+
+msgid "Time to wait after a post is finished before starting the next one (minimum 10). Increase it if the server is still overloaded."
+msgstr "Tempo de espera depois que um post termina, antes de começar o próximo (mínimo 10). Aumente se o servidor continuar sobrecarregado."
 
 msgid "Keep the log for"
 msgstr "Manter o registro por"

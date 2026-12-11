@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.2.0
+
+- **Um post por vez, sem sobrecarregar o servidor.** Nunca há duas importações rodando ao mesmo tempo no site, venham elas do WP-Cron, da URL de cron, do botão "Executar agora" ou do WP-CLI (trava global no banco de dados, à prova de execuções simultâneas).
+- Cada execução importa 1 post (somando todos os feeds) e a próxima só é agendada **depois que a anterior termina**, com uma **pausa entre posts** configurável (padrão de 60 segundos).
+- "Posts por execução" agora vale para todos os feeds juntos, com padrão 1. Instalações que estavam no padrão antigo (5) passam para 1 automaticamente.
+- Um post que falha (erro da IA, da página ou ao salvar) não trava a fila: ele espera para tentar de novo (15 min, 1 h, 6 h e depois 1 dia) enquanto os outros seguem.
+- "Executar agora" importa 1 post e deixa o resto na fila em segundo plano.
+- WP-CLI: `wp autoblog run --limit=N` (0 = sem limite).
+
 ## 5.1.0
 
 - **Importar de qualquer blog, mesmo sem RSS**: cole a URL do site (página inicial, lista de posts ou categoria) e o AutoBlog descobre sozinho como ler os posts:

@@ -55,18 +55,79 @@ class Importer {
 		'updated'  => 0,
 		'skipped'  => 0,
 		'errors'   => array(),
+		'more'     => false,
+		'busy'     => false,
 	);
+
+	/**
+	 * Maximum posts to work on in this run (0 = no limit).
+	 *
+	 * @var int
+	 */
+	private $limit = 1;
+
+	/**
+	 * Posts worked on in this run (downloaded, sent to the AI or saved).
+	 *
+	 * @var int
+	 */
+	private $work = 0;
+
+	/**
+	 * Whether the current item cost any request.
+	 *
+	 * @var bool
+	 */
+	private $item_work = false;
 
 	/**
 	 * Processes one feed.
 	 *
-	 * @param int  $feed_id Feed id.
-	 * @param bool $forced  Manual run: ignores the date window and keeps the schedule.
-	 * @return array Summary: imported, updated, skipped, errors.
+	 * Only one import runs at a time on the site (see Lock). Each run works on
+	 * at most `$limit` posts; when items are left, the feed stays due and
+	 * the next run is queued after a pause (see Scheduler::queue_next()).
+	 *
+	 * @param int      $feed_id Feed id.
+	 * @param bool     $forced  Manual run: ignores the date window and keeps the schedule.
+	 * @param int|null $limit   Posts per run; null = the "Posts per run" setting; 0 = no limit.
+	 * @return array Summary: imported, updated, skipped, errors, more (items left), busy (another import running).
 	 */
-	public static function run( $feed_id, $forced = false ) {
-		$importer = new self();
-		return $importer->process( (int) $feed_id, (bool) $forced );
+	public static function run( $feed_id, $forced = false, $limit = null ) {
+		$importer        = new self();
+		$importer->limit = null === $limit ? self::per_run() : max( 0, (int) $limit );
+
+		if ( ! Lock::acquire() ) {
+			$importer->stats['busy']     = true;
+			$importer->stats['errors'][] = __( 'Another import is running. Posts are imported one at a time; try again in a moment.', 'autoblog' );
+			return $importer->stats;
+		}
+		try {
+			$stats = $importer->process( (int) $feed_id, (bool) $forced );
+		} finally {
+			Lock::release();
+		}
+		if ( $stats['more'] ) {
+			Scheduler::queue_next();
+		}
+		return $stats;
+	}
+
+	/**
+	 * The "Posts per run" setting (0 = no limit).
+	 *
+	 * @return int
+	 */
+	public static function per_run() {
+		return max( 0, (int) Settings::get( 'items_per_run', 1 ) );
+	}
+
+	/**
+	 * Posts worked on so far.
+	 *
+	 * @return int
+	 */
+	public function work() {
+		return $this->work;
 	}
 
 	/**
@@ -82,13 +143,6 @@ class Importer {
 			$this->stats['errors'][] = __( 'Feed not found.', 'autoblog' );
 			return $this->stats;
 		}
-
-		$lock = 'autoblog_lock_' . $feed_id;
-		if ( get_transient( $lock ) ) {
-			$this->stats['errors'][] = __( 'This feed is already being processed. Try again in a few minutes.', 'autoblog' );
-			return $this->stats;
-		}
-		set_transient( $lock, 1, 15 * MINUTE_IN_SECONDS );
 
 		$this->feed   = $feed;
 		$this->meta   = apply_filters( 'autoblog_feed_details', $feed['meta'], $feed_id );
@@ -108,12 +162,15 @@ class Importer {
 		}
 
 		Feeds::touch( $feed, $forced );
+		if ( $this->stats['more'] ) {
+			// Items left: keep the feed due so the queue continues with it.
+			Feeds::set_nextcheck( $feed_id, time() );
+		}
 
 		if ( $switched ) {
 			restore_current_blog();
 		}
-		delete_transient( $lock );
-
+		$this->stats['work'] = $this->work;
 		return $this->stats;
 	}
 
@@ -144,14 +201,20 @@ class Importer {
 		}
 
 		$max_items = (int) $meta['poststoimport'] > 0 ? (int) $meta['poststoimport'] : $simplepie->get_item_quantity();
-		$per_run   = (int) Settings::get( 'items_per_run', 5 );
 		$items     = $simplepie->get_items( 0, $max_items );
 
 		foreach ( $items as $item ) {
-			if ( $per_run > 0 && ( $this->stats['imported'] + $this->stats['updated'] ) >= $per_run ) {
+			if ( $this->limit > 0 && $this->work >= $this->limit ) {
+				// One post at a time: the rest goes to the next run.
+				$this->stats['more'] = true;
 				break;
 			}
+			$this->item_work = false;
 			$this->process_item( $item );
+			if ( $this->item_work ) {
+				$this->work++;
+				Lock::refresh();
+			}
 		}
 
 		$total = $this->stats['imported'] + $this->stats['updated'];
@@ -248,6 +311,13 @@ class Importer {
 		if ( $is_page && ! $existing && $this->was_rejected( $link ) ) {
 			return;
 		}
+		$retry_key = $item->get_id() ? (string) $item->get_id() : $link;
+		if ( ! $this->forced && $this->must_wait( $retry_key ) ) {
+			return; // Failed recently: other posts go first.
+		}
+		if ( $is_page ) {
+			$this->item_work = true; // The article page is downloaded.
+		}
 		if ( $is_page && '' !== $item->get_error() ) {
 			$this->logger->log(
 				Logger::FULLCONTENT_FAILED,
@@ -256,6 +326,7 @@ class Importer {
 					'message' => $item->get_error(),
 				)
 			);
+			$this->retry_later( $retry_key );
 			return;
 		}
 
@@ -296,6 +367,8 @@ class Importer {
 			'og_image'   => '',
 		);
 
+		$this->item_work = true; // From here on, the item costs requests.
+
 		if ( ! empty( $meta['fullcontent'] ) && $link && ! $is_page ) {
 			$full = ContentExtractor::fetch( $link );
 			if ( is_wp_error( $full ) ) {
@@ -331,7 +404,8 @@ class Importer {
 				);
 				$on_failure = $meta['ai_on_failure'];
 				if ( 'skip' === $on_failure ) {
-					// Not marked as imported: it will be retried on the next run.
+					// Not marked as imported: it will be retried later.
+					$this->retry_later( $retry_key );
 					return;
 				}
 				$force_draft = 'draft' === $on_failure;
@@ -365,6 +439,7 @@ class Importer {
 					'message' => $post_id->get_error_message(),
 				)
 			);
+			$this->retry_later( $retry_key );
 			return;
 		}
 
@@ -760,6 +835,50 @@ class Importer {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Items that failed (download, AI or saving) wait before being tried
+	 * again, so one broken post does not block the queue: 15 minutes after
+	 * the first failure, then 1 hour, 6 hours and 1 day.
+	 *
+	 * @param string $key Item id or link.
+	 * @return bool
+	 */
+	private function must_wait( $key ) {
+		$failed = get_option( 'autoblog_failed_' . $this->feed['feed_id'] );
+		$hash   = md5( $key );
+		if ( ! is_array( $failed ) || ! isset( $failed[ $hash ] ) ) {
+			return false;
+		}
+		$waits = array( 15 * MINUTE_IN_SECONDS, HOUR_IN_SECONDS, 6 * HOUR_IN_SECONDS, DAY_IN_SECONDS );
+		$tries = (int) $failed[ $hash ]['tries'];
+		$wait  = $waits[ min( $tries, count( $waits ) ) - 1 ];
+		return time() - (int) $failed[ $hash ]['time'] < $wait;
+	}
+
+	/**
+	 * Remembers a failed item (see must_wait()).
+	 *
+	 * @param string $key Item id or link.
+	 */
+	private function retry_later( $key ) {
+		$option = 'autoblog_failed_' . $this->feed['feed_id'];
+		$failed = get_option( $option );
+		$failed = is_array( $failed ) ? $failed : array();
+		$hash   = md5( $key );
+		$failed[ $hash ] = array(
+			'tries' => isset( $failed[ $hash ] ) ? (int) $failed[ $hash ]['tries'] + 1 : 1,
+			'time'  => time(),
+		);
+		// Forget entries older than a week.
+		$failed = array_filter(
+			$failed,
+			static function ( $entry ) {
+				return time() - (int) $entry['time'] < WEEK_IN_SECONDS;
+			}
+		);
+		update_option( $option, array_slice( $failed, -300, null, true ), false );
 	}
 
 	/**

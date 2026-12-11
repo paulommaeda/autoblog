@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Installer {
 
-	const DB_VERSION = '5.0.0';
+	const DB_VERSION = '5.2.0';
 	const OPTION     = 'autoblog_db_version';
 
 	/**
@@ -112,6 +112,14 @@ class Installer {
 		);
 
 		$previous = get_site_option( self::OPTION );
+		if ( $previous && version_compare( $previous, '5.2.0', '<' ) ) {
+			// 5.2.0: one post at a time by default (the old default of 5 could overload shared hosting).
+			$settings = get_option( 'autoblog_settings' );
+			if ( is_array( $settings ) && ( ! isset( $settings['items_per_run'] ) || 5 === (int) $settings['items_per_run'] ) ) {
+				$settings['items_per_run'] = 1;
+				update_option( 'autoblog_settings', $settings );
+			}
+		}
 		if ( ! $previous || version_compare( $previous, '5.0.0', '<' ) ) {
 			self::migrate_legacy();
 		}
